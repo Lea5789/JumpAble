@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Input;
 
 namespace JumpAbleMonoGame;
 
-public class Game1 : Game
+public class Game1 : Game // for testing while developing 
 {
     private GraphicsDeviceManager _graphics;
     private SpriteBatch _spriteBatch;
@@ -18,7 +18,7 @@ public class Game1 : Game
 
     protected override void Initialize()
     {
-        // TODO: Add your initialization logic here
+        // Add your initialization logic here
 
         base.Initialize();
     }
@@ -27,7 +27,7 @@ public class Game1 : Game
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
 
-        // TODO: use this.Content to load your game content here
+        // use this.Content to load your game content here
     }
 
     protected override void Update(GameTime gameTime)
@@ -36,7 +36,7 @@ public class Game1 : Game
             Keyboard.GetState().IsKeyDown(Keys.Escape))
             Exit();
 
-        // TODO: Add your update logic here
+        // Add your update logic here
 
         base.Update(gameTime);
     }
@@ -45,7 +45,7 @@ public class Game1 : Game
     {
         GraphicsDevice.Clear(Color.CornflowerBlue);
 
-        // TODO: Add your drawing code here
+        // Add your drawing code here
 
         base.Draw(gameTime);
     }

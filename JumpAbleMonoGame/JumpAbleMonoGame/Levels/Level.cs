@@ -2,6 +2,7 @@ namespace JumpAbleMonoGame.Levels;
 
 public class Level
 {
-    //Base Class of Levels
-    // Background, start, pause, ...
+    // TODO make Base Class of Levels
+    // TODO Background
+    // TODO start and Pause Logic
 }

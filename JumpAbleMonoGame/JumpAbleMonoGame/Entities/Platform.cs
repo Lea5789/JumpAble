@@ -2,5 +2,7 @@ namespace JumpAbleMonoGame.Entities;
 
 public class Platform
 {
-    // Physic and content
+    // TODO add platform Physic
+    // TODO add platform content
+    
 }

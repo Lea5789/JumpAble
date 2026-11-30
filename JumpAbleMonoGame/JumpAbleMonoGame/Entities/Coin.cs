@@ -2,5 +2,8 @@ namespace JumpAbleMonoGame.Entities;
 
 public class Coin
 {
-    // Physic collision and colleting logic
+    // TODO add collision logic
+    // TODO add player collecting coin logic
+    // TODO add coin content
+    
 }

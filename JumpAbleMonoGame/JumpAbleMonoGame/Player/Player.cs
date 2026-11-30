@@ -2,5 +2,8 @@ namespace JumpAbleMonoGame.Player;
 
 public class Player
 {
-    // handle player cat content(animation), life and position, and coins
+    // TODO handle player content (animation)
+    // TODO add life and handling
+    // TODO add position state 
+    // TODO add coins state
 }

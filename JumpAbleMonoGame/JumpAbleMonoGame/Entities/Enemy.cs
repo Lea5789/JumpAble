@@ -2,5 +2,8 @@ namespace JumpAbleMonoGame.Entities;
 
 public class Enemy
 {
-    // Wildschwein movement, collision, deamage
+    // TODO add Wildschwein content
+    // TODO add Wildschwein movement
+    // TODO add collision logic
+    // TODO add player damage 
 }

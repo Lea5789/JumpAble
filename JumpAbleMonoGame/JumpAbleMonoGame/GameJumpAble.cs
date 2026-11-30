@@ -1,7 +1,6 @@
 namespace JumpAbleMonoGame;
 
-public class GameJumpAble
+public class GameJumpAble // for final Game Logic
 {
-    //for later
-    //handle time, pause, start and running Levels
+    // TODO handle time, pause, start and running Levels
 }

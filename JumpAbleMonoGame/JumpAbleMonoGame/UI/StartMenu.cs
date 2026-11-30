@@ -2,5 +2,6 @@ namespace JumpAbleMonoGame.UI;
 
 public class StartMenu
 {
-    // Game name and start button
+    // TODO design Game name and start button
+    // TODO add start button logic
 }

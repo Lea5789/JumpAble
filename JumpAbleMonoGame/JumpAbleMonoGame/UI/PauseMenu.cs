@@ -2,5 +2,7 @@ namespace JumpAbleMonoGame.UI;
 
 public class PauseMenu
 {
-    // Settings (contolling key changes) and pause
+    // TODO make design
+    // TODO add settings (contolling key changes)
+    // TODO add pause logic
 }
