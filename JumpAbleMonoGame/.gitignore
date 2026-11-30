@@ -1,14 +1,14 @@
-#OS junk files
+
 [Tt]humbs.db
 *.DS_Store
  
-#Output Linux Installer
+
 Installers/Linux/tmp_deb/
 Installers/Linux/tmp_run/
 *.run
 *.deb
  
-#Visual Studio files
+
 *.pidb
 *.userprefs
 *.[Oo]bj
@@ -46,57 +46,42 @@ project.lock.json
 artifacts/
 Artifacts/
  
-# JetBrains Rider
 .idea/
  
-#Tooling
+
 _ReSharper*/
 *.resharper
 [Tt]est[Rr]esult*
- 
-#Visual Studio Rebracer extension, allows the user to automatically change the style configuration by project
+
 rebracer.xml
- 
-#Subversion files
+
 .svn
- 
-# Office Temp Files
+
 ~$*
  
-#monodroid private beta
 monodroid*.msi
- 
-#Unix temporary files
+
 *~
- 
-# Output docs
+
 Documentation/Output/
- 
-#Mac Package Files
+
 *.pkg
 *.mpack
 **/packages
- 
-#Nuget Packages
+
 **/*.nupkg
- 
-#Zip files
+
 *.zip
  
 Installers/MacOS/Scripts/Framework/postinstall
 IDE/MonoDevelop/MonoDevelop.MonoGame/templates/Common/MonoGame.Framework.dll.config
- 
-# CAKE
 .cake/**
- 
-# Xmake
+
 .xmake
 vsxmake2022
  
-# docfx
 _*
- 
-# Premake generated files
+
 /native/**/*.sln
 /native/**/*.csproj
 /native/**/*.vcxproj
@@ -104,3 +89,11 @@ _*
 /native/**/*.make
 /native/**/Makefile
 /native/**/*.mgfxo.h
+
+Library/
+Temp/
+Obj/
+Logs/
+
+.idea/
+*.cache

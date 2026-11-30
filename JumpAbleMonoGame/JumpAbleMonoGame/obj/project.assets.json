@@ -478,5 +478,13 @@
         "runtimeIdentifierGraphPath": "C:\\Users\\Paul\\.dotnet\\sdk\\10.0.200/PortableRuntimeIdentifierGraph.json"
       }
     }
-  }
+  },
+  "logs": [
+    {
+      "code": "Undefined",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "Problem reading the cache file C:\\Users\\Paul\\OneDrive - HTL Krems\\Projektmanagemnt\\1.Semster_4AHBGM\\JumpAbleMonoGame\\JumpAbleMonoGame\\obj\\project.nuget.cache : '<' is an invalid start of a property name. Expected a '\"'. Path: $ | LineNumber: 2 | BytePositionInLine: 0."
+    }
+  ]
 }
