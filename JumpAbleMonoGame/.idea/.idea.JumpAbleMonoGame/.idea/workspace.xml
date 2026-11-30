@@ -14,22 +14,25 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="e3dbdf25-2a46-4942-ba86-037ef7d89cba" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Entities/Coin.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Entities/Enemy.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Entities/Platform.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/JumpAbleMonoGame/GameJumpAble.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Levels/Level.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Levels/Level1.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Player/Player.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Player/PlayerMovementKeys.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/JumpAbleMonoGame/UI/PauseMenu.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/JumpAbleMonoGame/UI/StartMenu.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.JumpAbleMonoGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.JumpAbleMonoGame/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/Entities/Coin.cs" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Entities/Coin.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/Entities/Enemy.cs" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Entities/Enemy.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/Entities/Platform.cs" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Entities/Platform.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/Game1.cs" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Game1.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/GameJumpAble.cs" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/GameJumpAble.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/Levels/Level.cs" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Levels/Level.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/Levels/Level1.cs" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Levels/Level1.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/Player/Player.cs" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Player/Player.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/Player/PlayerMovementKeys.cs" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Player/PlayerMovementKeys.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/UI/PauseMenu.cs" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/UI/PauseMenu.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/UI/StartMenu.cs" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/UI/StartMenu.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/bin/Debug/net9.0/JumpAbleMonoGame.dll" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/bin/Debug/net9.0/JumpAbleMonoGame.dll" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/bin/Debug/net9.0/JumpAbleMonoGame.exe" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/bin/Debug/net9.0/JumpAbleMonoGame.exe" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/bin/Debug/net9.0/JumpAbleMonoGame.pdb" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/bin/Debug/net9.0/JumpAbleMonoGame.pdb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAble.5D309973.Up2Date" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.AssemblyInfoInputs.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.csproj.CoreCompileInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.csproj.CoreCompileInputs.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.dll" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.dll" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.pdb" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.pdb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.sourcelink.json" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.sourcelink.json" afterDir="false" />
@@ -49,18 +52,18 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
   </component>
-  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
-  "lastFilter": {
-    "state": "OPEN",
-    "assignee": "linadiwi227"
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;linadiwi227&quot;
   }
-}]]></component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "git@github.com:Lea5789/JumpAble.git",
-    "accountId": "3e5d9b41-d68c-4f09-806c-e28ae3f17eae"
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;git@github.com:Lea5789/JumpAble.git&quot;,
+    &quot;accountId&quot;: &quot;3e5d9b41-d68c-4f09-806c-e28ae3f17eae&quot;
   }
-}]]></component>
+}</component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/JumpAbleMonoGame/Entities/Coin.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/JumpAbleMonoGame/Entities/Enemy.cs" root0="FORCE_HIGHLIGHTING" />
@@ -80,61 +83,61 @@
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="1.4319892391475748E-67" />
-      <entry key="S2" value="8.904702920608631E-17" />
-      <entry key="S5" value="1.5493189921662662E-6" />
-      <entry key="S10" value="0.0042262859352550945" />
-      <entry key="S30" value="0.8431639547601857" />
-      <entry key="S60" value="3.184667900906845" />
-      <entry key="M2" value="6.308674346494863" />
-      <entry key="M5" value="10.063280243294777" />
-      <entry key="M10" value="12.11666432458899" />
-      <entry key="M15" value="12.96373455107415" />
-      <entry key="M30" value="13.917944723483874" />
-      <entry key="H1" value="14.441529515744298" />
-      <entry key="H2" value="14.716204833036063" />
-      <entry key="H4" value="14.856936425266708" />
-      <entry key="D1" value="14.975991866384653" />
-      <entry key="W1" value="14.996566215437031" />
+      <entry key="MS100" value="1.4157801232795117" />
+      <entry key="MS500" value="3.4528124736612313" />
+      <entry key="S2" value="6.559885968318099" />
+      <entry key="S5" value="7.875770425041898" />
+      <entry key="S10" value="8.409349429992261" />
+      <entry key="S30" value="8.952405705776545" />
+      <entry key="S60" value="10.349461790955795" />
+      <entry key="M2" value="13.745209776217528" />
+      <entry key="M5" value="20.306367059875026" />
+      <entry key="M10" value="26.343117860153075" />
+      <entry key="M15" value="30.019686765792756" />
+      <entry key="M30" value="35.48635041072015" />
+      <entry key="H1" value="39.2524934790316" />
+      <entry key="H2" value="41.486134024604354" />
+      <entry key="H4" value="42.70557128301539" />
+      <entry key="D1" value="43.77882973385937" />
+      <entry key="W1" value="43.968268182542474" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0" />
-      <entry key="S10" value="1.0" />
-      <entry key="S30" value="1.0" />
-      <entry key="S60" value="1.0" />
-      <entry key="M2" value="1.0" />
-      <entry key="M5" value="1.0" />
-      <entry key="M10" value="1.0" />
-      <entry key="M15" value="1.0" />
-      <entry key="M30" value="1.0" />
-      <entry key="H1" value="1.0" />
-      <entry key="H2" value="1.0" />
-      <entry key="H4" value="1.0" />
-      <entry key="D1" value="1.0" />
-      <entry key="W1" value="1.0" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="1.2555035635563424E-191" />
+      <entry key="S5" value="4.360408523332326E-77" />
+      <entry key="S10" value="6.60333894581546E-39" />
+      <entry key="S30" value="1.8760937211956747E-13" />
+      <entry key="S60" value="4.331389755258325E-7" />
+      <entry key="M2" value="6.581329466952955E-4" />
+      <entry key="M5" value="0.05337347175013147" />
+      <entry key="M10" value="0.23102699355298603" />
+      <entry key="M15" value="0.37650881711418294" />
+      <entry key="M30" value="0.6136031430119819" />
+      <entry key="H1" value="0.7833282472961014" />
+      <entry key="H2" value="0.8850583298834612" />
+      <entry key="H4" value="0.9407753875838063" />
+      <entry key="D1" value="0.9898764477547356" />
+      <entry key="W1" value="0.9985474639689195" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="2.4715648466779053E-8" />
-      <entry key="MS500" value="0.030101934188129613" />
-      <entry key="S2" value="0.41653221949442165" />
-      <entry key="S5" value="0.7044665513047165" />
-      <entry key="S10" value="0.8435128604254037" />
-      <entry key="S30" value="1.784096150439963" />
-      <entry key="S60" value="4.151532916256026" />
-      <entry key="M2" value="7.289931282990724" />
-      <entry key="M5" value="11.054822428713228" />
-      <entry key="M10" value="13.112191706596521" />
-      <entry key="M15" value="13.960687917812452" />
-      <entry key="M30" value="14.916385492595126" />
-      <entry key="H1" value="15.440740175281617" />
-      <entry key="H2" value="15.715807628659125" />
-      <entry key="H4" value="15.856737176023788" />
-      <entry key="D1" value="15.975958567129423" />
-      <entry key="W1" value="15.99656145615522" />
+      <entry key="MS100" value="1.3572188835989865" />
+      <entry key="MS500" value="3.4226483729386894" />
+      <entry key="S2" value="6.545532398519594" />
+      <entry key="S5" value="7.868866106428819" />
+      <entry key="S10" value="8.405660246599403" />
+      <entry key="S30" value="8.950483993076407" />
+      <entry key="S60" value="10.346264194698003" />
+      <entry key="M2" value="13.741820318152273" />
+      <entry key="M5" value="20.356243166617073" />
+      <entry key="M10" value="26.571198292285406" />
+      <entry key="M15" value="30.39366905513124" />
+      <entry key="M30" value="36.09824994044698" />
+      <entry key="H1" value="40.03481462652789" />
+      <entry key="H2" value="42.3706424299666" />
+      <entry key="H4" value="43.64605902006386" />
+      <entry key="D1" value="44.76865637673515" />
+      <entry key="W1" value="44.966808484528855" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -152,6 +155,7 @@
     &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
@@ -202,7 +206,9 @@
       <option name="presentableId" value="Default" />
       <updated>1794813354824</updated>
       <workItem from="1794813355722" duration="1090000" />
-      <workItem from="1795421454072" duration="2459000" />
+      <workItem from="1795421454072" duration="2657000" />
+      <workItem from="1795762804117" duration="2449000" />
+      <workItem from="1796021872045" duration="495000" />
     </task>
     <task id="LOCAL-00001" summary="init project">
       <option name="closed" value="true" />
@@ -220,7 +226,23 @@
       <option name="project" value="LOCAL" />
       <updated>1794814345494</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="init structure">
+      <option name="closed" value="true" />
+      <created>1795423992051</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1795423992052</updated>
+    </task>
+    <task id="LOCAL-00004" summary="updated gitignore">
+      <option name="closed" value="true" />
+      <created>1795764046353</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1795764046353</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -228,11 +250,24 @@
   </component>
   <component name="UnityCheckinConfiguration" checkUnsavedScenes="true" />
   <component name="UnityProjectConfiguration" hasMinimizedUI="false" />
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
     <MESSAGE value="init project" />
     <MESSAGE value="add gitignore" />
-    <option name="LAST_COMMIT_MESSAGE" value="add gitignore" />
+    <MESSAGE value="init structure" />
+    <MESSAGE value="updated gitignore" />
+    <option name="LAST_COMMIT_MESSAGE" value="updated gitignore" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
