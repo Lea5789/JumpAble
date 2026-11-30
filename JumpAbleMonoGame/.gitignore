@@ -35,6 +35,8 @@ Installers/Linux/tmp_run/
 *.csproj.csdat
 ipch/
 **/obj/
+bin/
+obj/
 [Bb]in
 [Dd]ebug*/
 [Rr]elease*/
@@ -106,4 +108,6 @@ _*
 /native/**/*.mgfxo.h
 
 # Workspace files
-*.workspace.xml
+# Workspace files
+workspace.xml
+**/workspace.xml
