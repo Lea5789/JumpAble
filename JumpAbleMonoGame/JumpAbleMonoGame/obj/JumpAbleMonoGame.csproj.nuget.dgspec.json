@@ -46,6 +46,14 @@
           "framework": "net9.0",
           "targetAlias": "net9.0",
           "dependencies": {
+            "Aether.Physics2D.Diagnostics.MG": {
+              "target": "Package",
+              "version": "[2.2.0, )"
+            },
+            "Aether.Physics2D.MG": {
+              "target": "Package",
+              "version": "[2.2.0, )"
+            },
             "MonoGame.Content.Builder.Task": {
               "target": "Package",
               "version": "[3.8.*, )"
