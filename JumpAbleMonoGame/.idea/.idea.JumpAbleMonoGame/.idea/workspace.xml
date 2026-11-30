@@ -15,9 +15,19 @@
   <component name="ChangeListManager">
     <list default="true" id="e3dbdf25-2a46-4942-ba86-037ef7d89cba" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.JumpAbleMonoGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.JumpAbleMonoGame/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/Physics/BodyDefinition.cs" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/Physics/BodyDefinition.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/bin/Debug/net9.0/JumpAbleMonoGame.dll" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/bin/Debug/net9.0/JumpAbleMonoGame.dll" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/bin/Debug/net9.0/JumpAbleMonoGame.exe" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/bin/Debug/net9.0/JumpAbleMonoGame.exe" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/bin/Debug/net9.0/JumpAbleMonoGame.pdb" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/bin/Debug/net9.0/JumpAbleMonoGame.pdb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.AssemblyInfoInputs.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.csproj.CoreCompileInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.csproj.CoreCompileInputs.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.dll" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.dll" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.pdb" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.pdb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.sourcelink.json" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/JumpAbleMonoGame.sourcelink.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/apphost.exe" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/apphost.exe" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/ref/JumpAbleMonoGame.dll" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/ref/JumpAbleMonoGame.dll" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/refint/JumpAbleMonoGame.dll" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/Debug/net9.0/refint/JumpAbleMonoGame.dll" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/JumpAbleMonoGame/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/JumpAbleMonoGame/obj/rider.project.restore.info" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -51,61 +61,61 @@
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.001760289760929" />
-      <entry key="MS500" value="1.3258098988075453" />
-      <entry key="S2" value="2.690894867059333" />
-      <entry key="S5" value="4.2001441229304675" />
-      <entry key="S10" value="5.267872066787168" />
-      <entry key="S30" value="6.322164146061146" />
-      <entry key="S60" value="6.646326199731326" />
-      <entry key="M2" value="6.819283774976235" />
-      <entry key="M5" value="6.930477495944114" />
-      <entry key="M10" value="7.398673033496607" />
-      <entry key="M15" value="9.185527664673526" />
-      <entry key="M30" value="18.45966472184708" />
-      <entry key="H1" value="33.366022832510325" />
-      <entry key="H2" value="47.07446366519381" />
-      <entry key="H4" value="56.43306224248926" />
-      <entry key="D1" value="65.89789027801" />
-      <entry key="W1" value="67.6951273985927" />
+      <entry key="MS100" value="1.5235432113123162" />
+      <entry key="MS500" value="2.895433881542427" />
+      <entry key="S2" value="3.657991873252119" />
+      <entry key="S5" value="3.8927842397029897" />
+      <entry key="S10" value="4.415112618507209" />
+      <entry key="S30" value="6.8358358287108985" />
+      <entry key="S60" value="8.458230429915245" />
+      <entry key="M2" value="9.58661628979258" />
+      <entry key="M5" value="10.399577111029812" />
+      <entry key="M10" value="11.1097807633865" />
+      <entry key="M15" value="12.945047258290753" />
+      <entry key="M30" value="22.21684714042193" />
+      <entry key="H1" value="37.14601700933684" />
+      <entry key="H2" value="50.91905198293312" />
+      <entry key="H4" value="60.339841448041035" />
+      <entry key="D1" value="69.87973662956358" />
+      <entry key="W1" value="71.69246300990656" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
-      <entry key="S5" value="6.556440848719422E-237" />
-      <entry key="S10" value="1.1094152280993723E-118" />
-      <entry key="S30" value="7.570728032311333E-40" />
-      <entry key="S60" value="3.8875159416345773E-20" />
-      <entry key="M2" value="2.787712670385231E-10" />
-      <entry key="M5" value="2.2839808121892765E-4" />
-      <entry key="M10" value="0.02137258721391563" />
-      <entry key="M15" value="0.09703173875244511" />
-      <entry key="M30" value="0.4405258991779571" />
-      <entry key="H1" value="0.9386433472787005" />
-      <entry key="H2" value="1.370141031747429" />
-      <entry key="H4" value="1.6553797066263025" />
-      <entry key="D1" value="1.9379441931040782" />
-      <entry key="W1" value="1.9910146834853435" />
+      <entry key="S5" value="5.6231130539889166E-239" />
+      <entry key="S10" value="1.0274210436358195E-119" />
+      <entry key="S30" value="3.425224877692099E-40" />
+      <entry key="S60" value="2.6148567706205666E-20" />
+      <entry key="M2" value="2.2863139707094215E-10" />
+      <entry key="M5" value="2.1098306421870412E-4" />
+      <entry key="M10" value="0.020541619018898522" />
+      <entry key="M15" value="0.09450008415111717" />
+      <entry key="M30" value="0.43474103709252643" />
+      <entry key="H1" value="0.932459980549029" />
+      <entry key="H2" value="1.3656206336498324" />
+      <entry key="H4" value="1.652646718815969" />
+      <entry key="D1" value="1.937410576866495" />
+      <entry key="W1" value="1.9909363557719162" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9609527023657406" />
-      <entry key="MS500" value="1.314888563410909" />
-      <entry key="S2" value="2.685556309863319" />
-      <entry key="S5" value="4.196806117306364" />
-      <entry key="S10" value="5.265761695595332" />
-      <entry key="S30" value="6.32131284719807" />
-      <entry key="S60" value="6.645877634278528" />
-      <entry key="M2" value="6.81905336394536" />
-      <entry key="M5" value="6.930610509797904" />
-      <entry key="M10" value="7.419910033486283" />
-      <entry key="M15" value="9.28224772902279" />
-      <entry key="M30" value="18.899505142627618" />
-      <entry key="H1" value="34.303924075168005" />
-      <entry key="H2" value="48.444056705745105" />
-      <entry key="H4" value="58.08810875137861" />
-      <entry key="D1" value="67.8357690862684" />
-      <entry key="W1" value="69.6861324759414" />
+      <entry key="MS100" value="1.462443378946285" />
+      <entry key="MS500" value="2.831346668833228" />
+      <entry key="S2" value="3.6306976529317607" />
+      <entry key="S5" value="3.8805438843221607" />
+      <entry key="S10" value="4.408576842059724" />
+      <entry key="S30" value="6.833283265570052" />
+      <entry key="S60" value="8.456838141881883" />
+      <entry key="M2" value="9.58588031037208" />
+      <entry key="M5" value="10.399480763472932" />
+      <entry key="M10" value="11.13008238787261" />
+      <entry key="M15" value="13.039170665224527" />
+      <entry key="M30" value="22.650875125565975" />
+      <entry key="H1" value="38.07772148446452" />
+      <entry key="H2" value="52.28411728812068" />
+      <entry key="H4" value="61.9921509464951" />
+      <entry key="D1" value="71.81708107745058" />
+      <entry key="W1" value="73.68338965104253" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -178,6 +188,7 @@
       <workItem from="1795158690319" duration="1334000" />
       <workItem from="1795417005993" duration="7038000" />
       <workItem from="1795762694804" duration="730000" />
+      <workItem from="1796021978299" duration="860000" />
     </task>
     <task id="LOCAL-00001" summary="init project">
       <option name="closed" value="true" />
