@@ -38,6 +38,10 @@ namespace MyGame.Physics
  
         public event Action<CollisionEvent> CollisionBegan;
         public event Action<CollisionEvent> CollisionEnded;
+
+        /// <summary>Vor/nach jedem festen Physik-Schritt (dt in Sekunden), z. B. für Spielerlogik.</summary>
+        public event Action<float> BeforeStep;
+        public event Action<float> AfterStep;
  
         public PhysicsWorld(IPhysicsEngine engine, Vector2? gravity = null)
         {
@@ -59,7 +63,7 @@ namespace MyGame.Physics
             int steps = 0;
             while (_accumulator >= FixedTimeStep && steps < MaxStepsPerFrame)
             {
-                _engine.Step(FixedTimeStep);
+                StepOnce();
                 _accumulator -= FixedTimeStep;
                 steps++;
             }
@@ -70,7 +74,12 @@ namespace MyGame.Physics
         }
  
         /// <summary>Genau einen Schritt ausführen (z. B. für Debugging im Pausenmodus).</summary>
-        public void StepOnce() => _engine.Step(FixedTimeStep);
+        public void StepOnce()
+        {
+            BeforeStep?.Invoke(FixedTimeStep);
+            _engine.Step(FixedTimeStep);
+            AfterStep?.Invoke(FixedTimeStep);
+        }
  
         public IPhysicsBody CreateBody(BodyDefinition definition) => _engine.CreateBody(definition);
  

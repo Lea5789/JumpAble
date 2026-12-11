@@ -1,2 +1,2 @@
-﻿using var game = new JumpAbleMonoGame.Testproject();
+﻿using var game = new JumpAbleMonoGame.Game1();
 game.Run();
