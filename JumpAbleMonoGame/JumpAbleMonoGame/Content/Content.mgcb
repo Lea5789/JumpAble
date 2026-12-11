@@ -15,6 +15,20 @@
 #begin Backgrounds.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:Backgrounds.png
+/build:Backgroundszwei.png
 
+#begin muenze.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:muenze.png
+
+#begin spieler.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:spieler.png
+
+#begin wildschwein_spritesheet_transparent.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:wildschwein_spritesheet_transparent.png
 
