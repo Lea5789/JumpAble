@@ -6,7 +6,7 @@ using Microsoft.Xna.Framework;
 namespace MyGame.Physics
 {
     /// <summary>Art eines Körpers, steht in <see cref="IPhysicsBody.UserData"/>.</summary>
-    public enum BodyKind { Player, Platform, Hazard, Enemy, Coin, Goal }
+    public enum BodyKind { Player, Platform, Hazard, Enemy, Coin, Goal, Checkpoint }
 
     /// <summary>Zustand der Spielfigur für das Animationssystem.</summary>
     public enum PlayerState { Idle, Run, Jump, Fall, Hurt, Dead }
@@ -25,7 +25,8 @@ namespace MyGame.Physics
         public float InvulnerabilityTime { get; set; } = 1f;  // s nach Treffer
         public float StompBounce { get; set; } = 0.6f;        // Anteil von JumpSpeed beim Abprallen vom Gegner
         public int MaxLives { get; set; } = 3;
-        /// <summary>Fällt die Oberkante des Spielers unter diese Höhe (Abgrund), verliert er sofort alle Leben.</summary>
+        public float JumpCut { get; set; } = 0.45f;           // Sprungtaste früh losgelassen: Aufwärtstempo × JumpCut
+        /// <summary>Fällt die Oberkante des Spielers unter diese Höhe (Abgrund), kostet das ein Leben und er startet am letzten Checkpoint.</summary>
         public float KillY { get; set; } = float.PositiveInfinity;
 
         public PhysicsWorld World { get; } = new PhysicsWorld(new MyPhysicsEngine());
@@ -34,7 +35,10 @@ namespace MyGame.Physics
         public Vector2 PlayerPosition => Player?.Position ?? Vector2.Zero;
         public Vector2 PlayerVelocity => Player?.LinearVelocity ?? Vector2.Zero;
         public bool IsGrounded { get; private set; }
-        public int Lives { get; private set; }
+        /// <summary>Setzbar, z. B. wenn die Leben-Einstellung nach dem Levelaufbau angewendet wird.</summary>
+        public int Lives { get; set; }
+        /// <summary>Hier startet der Spieler nach einem Sturz in den Abgrund neu (Levelstart oder letzter Checkpoint).</summary>
+        public Vector2 RespawnPoint { get; private set; }
         public int Coins { get; private set; }
         public bool IsInvulnerable => _invulnerable > 0f;
         public bool IsDead => Player != null && Lives <= 0;
@@ -52,15 +56,20 @@ namespace MyGame.Physics
         /// <summary>-1 = links, 0 = stehen, 1 = rechts. Vom Input-System pro Frame setzen.</summary>
         public float MoveInput { get; set; }
 
+        /// <summary>Sprungtaste gehalten? Loslassen beim Aufsteigen macht den Sprung kürzer. Standard true = immer voller Sprung.</summary>
+        public bool JumpHeld { get; set; } = true;
+
         public event Action Jumped;
         public event Action<int> CoinCollected;    // neue Münzanzahl
         public event Action<int> PlayerDamaged;    // verbleibende Leben
         public event Action PlayerDied;
         public event Action<IPhysicsBody> EnemyKilled;   // Gegner durch Draufspringen besiegt
         public event Action LevelCompleted;
+        public event Action CheckpointReached;
 
         private readonly List<(IPhysicsBody Body, float MinX, float MaxX)> _enemies = new();
         private float _coyote, _jumpBuffer, _invulnerable;
+        private bool _jumpRising; // steigt durch eigenen Sprung (nicht durch Abprallen), darf gekürzt werden
 
         public PlatformerPhysics()
         {
@@ -84,6 +93,7 @@ namespace MyGame.Physics
                 UserData = BodyKind.Player
             });
             Lives = MaxLives;
+            RespawnPoint = center;
             return Player;
         }
 
@@ -91,6 +101,7 @@ namespace MyGame.Physics
         public IPhysicsBody AddHazard(Rectangle r) => Add(r, BodyType.Static, BodyKind.Hazard, true);
         public IPhysicsBody AddCoin(Rectangle r) => Add(r, BodyType.Static, BodyKind.Coin, true);
         public IPhysicsBody AddGoal(Rectangle r) => Add(r, BodyType.Static, BodyKind.Goal, true);
+        public IPhysicsBody AddCheckpoint(Rectangle r) => Add(r, BodyType.Static, BodyKind.Checkpoint, true);
 
         /// <summary>Gegner läuft mit speed (px/s, Vorzeichen = Startrichtung) und dreht an minX/maxX, Wänden und Kanten um.</summary>
         public IPhysicsBody AddEnemy(Rectangle r, float speed,
@@ -130,7 +141,14 @@ namespace MyGame.Physics
                 v.Y = -JumpSpeed;
                 _jumpBuffer = _coyote = 0f;
                 IsGrounded = false;
+                _jumpRising = true;
                 Jumped?.Invoke();
+            }
+            if (v.Y >= 0f) _jumpRising = false;
+            else if (_jumpRising && !JumpHeld)
+            {
+                v.Y *= JumpCut;
+                _jumpRising = false;
             }
             if (v.X != 0f) FacingRight = v.X > 0f;
             Player.LinearVelocity = v;
@@ -158,7 +176,7 @@ namespace MyGame.Physics
 
             if (!IsDead && !IsLevelComplete && p.Y - half.Y > KillY)
             {
-                FallToDeath();
+                FallIntoPit();
                 return;
             }
 
@@ -187,6 +205,14 @@ namespace MyGame.Physics
                     case BodyKind.Enemy:
                         Damage();
                         break;
+                    case BodyKind.Checkpoint:
+                        var c = b.Position + new Vector2(0f, ((BoxShape)b.Shape).HalfExtents.Y - half.Y);
+                        if (RespawnPoint != c)
+                        {
+                            RespawnPoint = c;
+                            CheckpointReached?.Invoke();
+                        }
+                        break;
                     case BodyKind.Goal when !IsLevelComplete && !IsDead:
                         IsLevelComplete = true;
                         LevelCompleted?.Invoke();
@@ -212,15 +238,24 @@ namespace MyGame.Physics
             World.RemoveBody(enemy);
             _enemies.RemoveAll(e => e.Body == enemy);
             Player.LinearVelocity = new Vector2(Player.LinearVelocity.X, -JumpSpeed * StompBounce);
+            _jumpRising = false;
             EnemyKilled?.Invoke(enemy);
         }
 
-        private void FallToDeath()
+        private void FallIntoPit()
         {
-            Lives = 0;
+            Lives--;
             Player.LinearVelocity = Vector2.Zero;
+            _jumpRising = false;
             PlayerDamaged?.Invoke(Lives);
-            PlayerDied?.Invoke();
+            if (Lives <= 0)
+            {
+                Lives = 0;
+                PlayerDied?.Invoke();
+                return;
+            }
+            Player.Position = RespawnPoint;
+            _invulnerable = InvulnerabilityTime;
         }
 
         private void Damage()
@@ -229,6 +264,7 @@ namespace MyGame.Physics
             Lives--;
             _invulnerable = InvulnerabilityTime;
             Player.LinearVelocity = new Vector2(Player.LinearVelocity.X, -JumpSpeed * 0.5f); // kleiner Rückstoß
+            _jumpRising = false;
             PlayerDamaged?.Invoke(Lives);
             if (Lives == 0) PlayerDied?.Invoke();
         }

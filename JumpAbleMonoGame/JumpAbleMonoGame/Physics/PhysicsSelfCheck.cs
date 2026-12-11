@@ -76,13 +76,14 @@ namespace MyGame.Physics
             for (int i = 0; i < 120 && !stomped.IsDead; i++) Steps(s, 1);
             Check(stomped.IsDead && s.Lives == s.MaxLives && s.PlayerVelocity.Y < 0, "Gegner durch Draufspringen besiegt");
 
-            // Level1: Start steht auf Boden, Abgrund kostet sofort alle Leben
+            // Level1: Start steht auf Boden, Abgrund kostet ein Leben und setzt an den Start zurück
             var lvl = new JumpAbleMonoGame.Levels.Level1();
             Steps(lvl.Physics, 30);
             Check(lvl.Physics.IsGrounded && !lvl.Physics.IsDead, "Level1: Start auf Boden");
             lvl.Physics.Player.Position = new Vector2(980, 300); // über dem ersten Abgrund
-            for (int i = 0; i < 180 && !lvl.Physics.IsDead; i++) Steps(lvl.Physics, 1);
-            Check(lvl.Physics.IsDead && lvl.Physics.Lives == 0, "Abgrund: alle Leben weg");
+            for (int i = 0; i < 180 && lvl.Physics.Lives == lvl.Physics.MaxLives; i++) Steps(lvl.Physics, 1);
+            Check(lvl.Physics.Lives == lvl.Physics.MaxLives - 1 && !lvl.Physics.IsDead
+                && lvl.Physics.PlayerPosition == lvl.PlayerStart, "Abgrund: ein Leben weg, zurück zum Start");
 
             p.AddGoal(new Rectangle(0, 0, 2000, 400));
             Steps(p, 1);

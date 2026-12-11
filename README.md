@@ -6,32 +6,73 @@ Ein besonderer Schwerpunkt des Projekts liegt auf der **Barrierefreiheit (Access
 
 ## 🎮 Features
 
-- 2D-Jump-and-Run mit 1–3 spielbaren Leveln
-- Steuerung der Spielfigur über die Tastatur
-- Anpassbare Tastenbelegung
-- Übersichtliche und leicht navigierbare Benutzeroberfläche
-- Tastaturnavigation mit sichtbarer Fokusmarkierung
-- Gute Lesbarkeit und ausreichende Farbkontraste (mindestens 7:1)
-- Physik- und Kollisionssystem
-- Lebenssystem für die Spielfigur
-- Pause- und Einstellungsmenü
+- 2D-Jump-and-Run mit 3 spielbaren Leveln, nacheinander oder über „Level wählen“
+- Hauptmenü, Levelauswahl, Pause-Menü, Einstellungen, Game-Over- und Levelende-Bildschirm
+- Checkpoint-Fahnen: ein Sturz in den Abgrund kostet ein Leben, weiter geht es am letzten Checkpoint
+- Kurzer Druck auf Springen = kleiner Sprung, gedrückt halten = voller Sprung
+- Komplett per Tastatur (oder Controller) bedienbar, sichtbarer Fokusring mit `> <`-Markierung
+- Anpassbare Tastenbelegung (nur für die laufende Sitzung, wird nicht gespeichert)
+- UI-Farben mit mindestens 7:1 Kontrast (wird per Test geprüft), große Schrift
+- Leben, Münzen, Level und Zeit stehen als Text im HUD, nicht nur als Farbe
+- Physik- und Kollisionssystem, Lebenssystem (3, 5 oder 9 Leben einstellbar)
+- Spieltempo 100 %, 75 % oder 50 % (Barrierefreiheit, das Zeitlimit läuft mitverlangsamt)
+- Vollbild ein/aus
+- Leicht-Modus (Einstellungen): Hilfsplattformen in Abgründen, breitere Tritte, weniger Stacheln, langsamere Wildschweine, zusätzliche Checkpoints und nachsichtigere Sprungsteuerung. Gilt ab dem nächsten Levelstart.
+- Münzen sammeln, Wildschweine (Draufspringen besiegt sie, seitlich kostet ein Leben), Stacheln
+- Soundeffekte (abschaltbar)
+- Zeitlimit pro Level: Aus, 60, 120, 180 oder 300 Sekunden
+- Nach Tod oder Ziel bleibt das Level 1 Sekunde sichtbar, bevor das Menü kommt
+- Siegbildschirm zeigt die gesammelten Münzen aller Level (bester Lauf je Level)
+- Pausenhinweis nach 30 Minuten Spielzeit
+- Pausiert automatisch, wenn das Fenster den Fokus verliert
 
-Weitere geplante Funktionen:
-- Soundeffekte bei Spielinteraktionen
-- Optional aktivierbare Zeitbegrenzung
-- Sammelbare Münzen und bewegliche Gegner
+Noch offen (Grafik/Audio-Design): Sprites, Animationen, Hintergründe und echte Sounds.
+Bis dahin zeichnet das Spiel einfache Formen (Kreis-Münzen, Dreieck-Stacheln, Fahnen, schwarze Umrisse),
+nutzt Arial als Schrift und erzeugte Pieptöne.
 
 ## 🕹️ Steuerung
-
-Die Standardsteuerung des Spiels:
 
 | Taste | Funktion |
 |---|---|
 | A | Nach links bewegen |
 | D | Nach rechts bewegen |
 | Leertaste | Springen |
+| Esc | Pause / Zurück |
+| Pfeiltasten oder W/S | Im Menü auswählen |
+| Enter oder Leertaste | Im Menü bestätigen |
+| F1 | Physik-Umrisse anzeigen (Entwicklung) |
 
-Die Tastenbelegung soll im Einstellungsmenü angepasst werden können.
+Links, Rechts und Springen lassen sich unter **Einstellungen** umbelegen: Eintrag wählen, Enter drücken,
+dann die neue Taste drücken (Esc bricht ab). Ist die Taste schon belegt, werden die beiden Belegungen getauscht.
+
+Controller: Steuerkreuz/linker Stick laufen, A springt und bestätigt, Start pausiert, B geht zurück.
+
+## 🗂️ Projektstruktur
+
+| Datei/Ordner | Inhalt |
+|---|---|
+| `GameJumpAble.cs` | Spiellogik ohne Grafik: Bildschirme, Levelwechsel, Zeitlimit, Pausenhinweis, Sound-Auslöser |
+| `Game1.cs` | MonoGame-Hülle: Eingabe lesen, zeichnen, Töne abspielen |
+| `Input.cs` | Tastatur- und Controllerzustand (dieser und letzter Frame) |
+| `Player/PlayerMovementKeys.cs` | Tastenbelegung |
+| `UI/Menu.cs`, `UI/Palette.cs` | Menüs mit Fokus, UI-Farben mit Kontrastprüfung |
+| `Levels/` | `Level` (Bausteine) und `Level1`–`Level3` |
+| `Physics/` | Eigene Physik-Engine und Spielregeln (`PlatformerPhysics`) |
+| `JumpAbleMonoGame.Tests/` | Automatische Tests (xUnit) |
+
+Neues Level: Klasse von `Level` ableiten, in `Build()` mit `Ground`, `Ledge`, `Block`, `CoinRow`, `Boar`,
+`Spikes`, `Checkpoint` und `Finish` bauen und in `GameJumpAble.Levels` eintragen.
+
+## 🧪 Tests
+
+```bash
+cd JumpAbleMonoGame
+dotnet test
+```
+
+Die Tests prüfen Physik, Menüs, Tastenbelegung, Pause, Zeitlimit, Pausenhinweis, Levelwechsel, Levelauswahl,
+Checkpoints, Sprunghöhe, Spieltempo, Leben-Einstellung, Game Over, Sound an/aus, Controller und den Farbkontrast. Ob die Level gut spielbar sind, muss weiterhin durch Spielen
+getestet werden (Pflichtenheft 10.3).
 
 ## 🛠️ Verwendete Technologien
 
@@ -65,6 +106,7 @@ Für die Entwicklung und Ausführung werden folgende Voraussetzungen benötigt:
 4. Das Projekt starten:
 
    ```bash
+   cd JumpAbleMonoGame/JumpAbleMonoGame
    dotnet run
    ```
 
