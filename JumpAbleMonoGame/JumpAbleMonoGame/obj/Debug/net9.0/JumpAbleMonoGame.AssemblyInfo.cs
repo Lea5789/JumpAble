@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("JumpAbleMonoGame")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6fd41480c883d95c64877045b0dcbcaf644ed745")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3b4bf892e8723b8dd1894d97b13c26a2d726ac00")]
 [assembly: System.Reflection.AssemblyProductAttribute("JumpAbleMonoGame")]
 [assembly: System.Reflection.AssemblyTitleAttribute("JumpAbleMonoGame")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

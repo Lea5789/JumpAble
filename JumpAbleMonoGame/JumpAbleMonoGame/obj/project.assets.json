@@ -315,11 +315,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\leamu\\Desktop\\Schule\\4AHBGM\\PRE_4\\JumpAble\\JumpAbleMonoGame\\JumpAbleMonoGame\\JumpAbleMonoGame.csproj",
+      "projectUniqueName": "C:\\Users\\leamu\\Desktop\\Schule\\4AHBGM\\PRE_4\\JumpAbleNeu\\JumpAbleMonoGame\\JumpAbleMonoGame\\JumpAbleMonoGame.csproj",
       "projectName": "JumpAbleMonoGame",
-      "projectPath": "C:\\Users\\leamu\\Desktop\\Schule\\4AHBGM\\PRE_4\\JumpAble\\JumpAbleMonoGame\\JumpAbleMonoGame\\JumpAbleMonoGame.csproj",
+      "projectPath": "C:\\Users\\leamu\\Desktop\\Schule\\4AHBGM\\PRE_4\\JumpAbleNeu\\JumpAbleMonoGame\\JumpAbleMonoGame\\JumpAbleMonoGame.csproj",
       "packagesPath": "C:\\Users\\leamu\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\leamu\\Desktop\\Schule\\4AHBGM\\PRE_4\\JumpAble\\JumpAbleMonoGame\\JumpAbleMonoGame\\obj\\",
+      "outputPath": "C:\\Users\\leamu\\Desktop\\Schule\\4AHBGM\\PRE_4\\JumpAbleNeu\\JumpAbleMonoGame\\JumpAbleMonoGame\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\leamu\\AppData\\Roaming\\NuGet\\NuGet.Config"
