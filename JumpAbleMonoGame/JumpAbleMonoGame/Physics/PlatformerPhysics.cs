@@ -5,6 +5,21 @@ using Microsoft.Xna.Framework;
 
 namespace MyGame.Physics
 {
+    public enum CrumbleState { Solid, Shaking, Fallen }
+
+    /// <summary>Bröckelnde Insel, siehe <see cref="PlatformerPhysics.AddCrumblingPlatform"/>. Zustand zum Zeichnen.</summary>
+    public sealed class CrumblingPlatform
+    {
+        public IPhysicsBody Body { get; }
+        public float Delay { get; }
+        public float Respawn { get; }
+        public CrumbleState State { get; internal set; }
+        /// <summary>Sekunden im aktuellen Zustand.</summary>
+        public float Timer { get; internal set; }
+
+        internal CrumblingPlatform(IPhysicsBody body, float delay, float respawn) => (Body, Delay, Respawn) = (body, delay, respawn);
+    }
+
     /// <summary>Art eines Körpers, steht in <see cref="IPhysicsBody.UserData"/>.</summary>
     public enum BodyKind { Player, Platform, Hazard, Enemy, Coin, Goal, Checkpoint }
 
@@ -28,6 +43,8 @@ namespace MyGame.Physics
         public float JumpCut { get; set; } = 0.45f;           // Sprungtaste früh losgelassen: Aufwärtstempo × JumpCut
         /// <summary>Fällt die Oberkante des Spielers unter diese Höhe (Abgrund), kostet das ein Leben und er startet am letzten Checkpoint.</summary>
         public float KillY { get; set; } = float.PositiveInfinity;
+        /// <summary>Hilfsmodus: Gegner und Stacheln schaden nicht, ein Sturz kostet kein Leben (nur zurück zum Checkpoint).</summary>
+        public bool Invincible { get; set; }
 
         public PhysicsWorld World { get; } = new PhysicsWorld(new MyPhysicsEngine());
         public IPhysicsBody Player { get; private set; }
@@ -66,8 +83,11 @@ namespace MyGame.Physics
         public event Action<IPhysicsBody> EnemyKilled;   // Gegner durch Draufspringen besiegt
         public event Action LevelCompleted;
         public event Action CheckpointReached;
+        public event Action Respawned;             // nach Sturz am Checkpoint/Start neu aufgestellt
 
         private readonly List<(IPhysicsBody Body, float MinX, float MaxX)> _enemies = new();
+        private readonly List<MovingPlatform> _movers = new();
+        private readonly List<CrumblingPlatform> _crumbling = new();
         private float _coyote, _jumpBuffer, _invulnerable;
         private bool _jumpRising; // steigt durch eigenen Sprung (nicht durch Abprallen), darf gekürzt werden
 
@@ -113,6 +133,75 @@ namespace MyGame.Physics
             return body;
         }
 
+        /// <summary>
+        /// Plattform, die zwischen <paramref name="r"/> und r + <paramref name="travel"/> hin und her fährt (speed in px/s).
+        /// Wer darauf steht, fährt mit. Bewegt wird sie direkt vor jedem Physik-Schritt.
+        /// </summary>
+        public IPhysicsBody AddMovingPlatform(Rectangle r, Vector2 travel, float speed)
+        {
+            var body = Add(r, BodyType.Static, BodyKind.Platform, false);
+            _movers.Add(new MovingPlatform(body, body.Position, body.Position + travel, speed));
+            return body;
+        }
+
+        /// <summary>
+        /// Insel, die wackelt, sobald der Spieler darauf steht, nach <paramref name="delay"/> Sekunden wegbricht
+        /// (wird zum Sensor, man fällt durch) und nach <paramref name="respawn"/> Sekunden wieder da ist.
+        /// </summary>
+        public CrumblingPlatform AddCrumblingPlatform(Rectangle r, float delay = 0.6f, float respawn = 3f)
+        {
+            var c = new CrumblingPlatform(Add(r, BodyType.Static, BodyKind.Platform, false), delay, respawn);
+            _crumbling.Add(c);
+            return c;
+        }
+
+        public IReadOnlyList<CrumblingPlatform> Crumbling => _crumbling;
+
+        private void UpdateCrumbling(CrumblingPlatform c, float dt)
+        {
+            c.Timer += dt;
+            switch (c.State)
+            {
+                case CrumbleState.Solid when Standing(c.Body):
+                    (c.State, c.Timer) = (CrumbleState.Shaking, 0f);
+                    break;
+                case CrumbleState.Shaking when c.Timer >= c.Delay:
+                    (c.State, c.Timer) = (CrumbleState.Fallen, 0f);
+                    c.Body.IsSensor = true; // nicht mehr fest: wer darauf steht, fällt
+                    break;
+                // Erst zurückkommen, wenn der Spieler nicht gerade in der Insel steckt
+                case CrumbleState.Fallen when c.Timer >= c.Respawn && !Overlaps(c.Body, Player):
+                    (c.State, c.Timer) = (CrumbleState.Solid, 0f);
+                    c.Body.IsSensor = false;
+                    break;
+            }
+        }
+
+        /// <summary>Spieler steht mit den Füßen auf diesem Körper.</summary>
+        private bool Standing(IPhysicsBody body)
+        {
+            if (Player == null || !IsGrounded) return false;
+            Vector2 ph = ((BoxShape)Player.Shape).HalfExtents, pp = Player.Position;
+            return World.QueryArea(Rect(pp.X - ph.X + 1f, pp.Y + ph.Y, 2f * ph.X - 2f, 1f)).Contains(body);
+        }
+
+        private static bool Overlaps(IPhysicsBody a, IPhysicsBody b)
+        {
+            if (a == null || b == null) return false;
+            Vector2 ha = ((BoxShape)a.Shape).HalfExtents, hb = ((BoxShape)b.Shape).HalfExtents, d = a.Position - b.Position;
+            return MathF.Abs(d.X) < ha.X + hb.X && MathF.Abs(d.Y) < ha.Y + hb.Y;
+        }
+
+        private sealed class MovingPlatform
+        {
+            public readonly IPhysicsBody Body;
+            public readonly Vector2 Start, End;
+            public readonly float Speed;
+            public bool Forward = true;
+            public MovingPlatform(IPhysicsBody body, Vector2 start, Vector2 end, float speed) =>
+                (Body, Start, End, Speed) = (body, start, end, speed);
+        }
+
         private IPhysicsBody Add(Rectangle r, BodyType type, BodyKind kind, bool sensor) =>
             World.CreateBody(new BodyDefinition
             {
@@ -127,6 +216,10 @@ namespace MyGame.Physics
         {
             foreach (var (e, minX, maxX) in _enemies)
                 Patrol(e, minX, maxX);
+            foreach (var m in _movers)
+                MovePlatform(m, dt);
+            foreach (var c in _crumbling)
+                UpdateCrumbling(c, dt);
 
             if (Player == null) return;
             _coyote = IsGrounded ? CoyoteTime : _coyote - dt;
@@ -152,6 +245,63 @@ namespace MyGame.Physics
             }
             if (v.X != 0f) FacingRight = v.X > 0f;
             Player.LinearVelocity = v;
+        }
+
+        private void MovePlatform(MovingPlatform m, float dt)
+        {
+            // Am Ende umdrehen und den Rest des Schritts zurückfahren: so bleibt die Taktzeit exakt
+            // (2 × Strecke / Tempo) und gleich schnelle Plattformen laufen nicht auseinander.
+            Vector2 p = m.Body.Position, next = p;
+            float rest = m.Speed * dt;
+            for (int i = 0; i < 2 && rest > 0f; i++)
+            {
+                Vector2 target = m.Forward ? m.End : m.Start, to = target - next;
+                float dist = to.Length();
+                if (dist > rest)
+                {
+                    next += to / dist * rest;
+                    break;
+                }
+                next = target;
+                rest -= dist;
+                m.Forward = !m.Forward;
+            }
+            Vector2 delta = next - p;
+            if (delta == Vector2.Zero) return;
+
+            // Mitfahren: Spieler steht mit den Füßen auf der Oberkante
+            bool riding = Standing(m.Body);
+            Vector2 half = ((BoxShape)m.Body.Shape).HalfExtents;
+
+            m.Body.Position = p + delta;
+            if (Player == null) return;
+            if (riding)
+            {
+                // Hoch/runter immer mit, seitlich nur, wenn dort Platz ist (Plattform gleitet sonst unter dem Spieler weg)
+                Player.Position += new Vector2(0f, delta.Y);
+                TryMovePlayer(Player.Position + new Vector2(delta.X, 0f), m.Body);
+                return;
+            }
+            // Seitlich angeschoben: Spieler aus der Plattform hinausschieben statt einklemmen
+            if (delta.X == 0f) return;
+            Vector2 h = ((BoxShape)Player.Shape).HalfExtents, q = Player.Position, c = m.Body.Position;
+            float overlapX = half.X + h.X - MathF.Abs(q.X - c.X), overlapY = half.Y + h.Y - MathF.Abs(q.Y - c.Y);
+            if (overlapX > 0f && overlapY > 0.5f)
+                TryMovePlayer(q + new Vector2(Math.Sign(q.X - c.X) * overlapX, 0f), m.Body); // nie in Blöcke/Wände drücken
+        }
+
+        /// <summary>Setzt den Spieler nach <paramref name="to"/>, wenn er dort in keinem festen Körper (außer <paramref name="ignore"/>) steckt.</summary>
+        private void TryMovePlayer(Vector2 to, IPhysicsBody ignore)
+        {
+            Vector2 h = ((BoxShape)Player.Shape).HalfExtents;
+            const float skin = 0.05f; // Berühren ist erlaubt, Überlappen nicht
+            foreach (var b in World.QueryArea(Rect(to.X - h.X, to.Y - h.Y, 2f * h.X, 2f * h.Y)))
+            {
+                if (b == ignore || b == Player || b.IsSensor || b.BodyType == BodyType.Dynamic) continue;
+                Vector2 bh = ((BoxShape)b.Shape).HalfExtents, d = to - b.Position;
+                if (MathF.Abs(d.X) < h.X + bh.X - skin && MathF.Abs(d.Y) < h.Y + bh.Y - skin) return;
+            }
+            Player.Position = to;
         }
 
         private void Patrol(IPhysicsBody e, float minX, float maxX)
@@ -199,7 +349,7 @@ namespace MyGame.Physics
                         break;
                     // Nach einem Treffer (unverwundbar) zählt Landen auf dem Gegner nicht: sonst tötet
                     // ihn der Rückstoß-Hüpfer automatisch.
-                    case BodyKind.Enemy when falling && !IsInvulnerable && IsStomp(b):
+                    case BodyKind.Enemy when falling && (Invincible || !IsInvulnerable) && IsStomp(b):
                         KillEnemy(b);
                         break;
                     case BodyKind.Enemy:
@@ -244,9 +394,15 @@ namespace MyGame.Physics
 
         private void FallIntoPit()
         {
-            Lives--;
             Player.LinearVelocity = Vector2.Zero;
             _jumpRising = false;
+            if (Invincible)
+            {
+                Player.Position = RespawnPoint;
+                Respawned?.Invoke();
+                return;
+            }
+            Lives--;
             PlayerDamaged?.Invoke(Lives);
             if (Lives <= 0)
             {
@@ -256,11 +412,12 @@ namespace MyGame.Physics
             }
             Player.Position = RespawnPoint;
             _invulnerable = InvulnerabilityTime;
+            Respawned?.Invoke();
         }
 
         private void Damage()
         {
-            if (IsInvulnerable || IsDead || IsLevelComplete) return;
+            if (Invincible || IsInvulnerable || IsDead || IsLevelComplete) return;
             Lives--;
             _invulnerable = InvulnerabilityTime;
             Player.LinearVelocity = new Vector2(Player.LinearVelocity.X, -JumpSpeed * 0.5f); // kleiner Rückstoß

@@ -15,8 +15,14 @@ namespace JumpAbleMonoGame;
 /// Töne vorläufig erzeugt, bis Audio vom Design kommt.
 /// F1 zeigt die Physik-Umrisse.
 /// </summary>
+/// <summary>Bildschirmfoto für die Entwicklung (siehe Program.cs).</summary>
+public record ShotRequest(string Path, int Level, float X, float Y, int Frames, string Screen);
+
 public class Game1 : Game
 {
+    public ShotRequest Shot { get; set; }
+    private int _shotFrames;
+
     private readonly GraphicsDeviceManager _graphics;
     private SpriteBatch _spriteBatch;
     private Texture2D _pixel, _background, _grass, _dirt, _island, _coin, _knight, _boar, _shadow, _spikes, _checkpoint, _goal;
@@ -27,6 +33,9 @@ public class Game1 : Game
     private readonly GameJumpAble _game = new();
     private readonly Dictionary<Sfx, SoundEffect> _sounds = new();
     private float _cameraX;
+    private Levels.Level _cameraLevel;
+    /// <summary>So weit schaut die Kamera in Blickrichtung voraus (px).</summary>
+    public const float CameraLookAhead = 120f;
 
     // Frame-Größen der Sprite-Sheets und Grasoberkanten der Kacheln (Ausgabe von make_sprites.py)
     private const int KnightW = 74, KnightH = 96, KnightCols = 8;
@@ -113,12 +122,35 @@ public class Game1 : Game
     protected override void Update(GameTime gameTime)
     {
         var keys = Keyboard.GetState();
-        var pad = GamePad.GetState(PlayerIndex.One);
+        // Ohne MonoGame-Totzone: PlayerMovementKeys hat eine eigene, sonst addieren sich beide
+        var pad = GamePad.GetState(PlayerIndex.One, GamePadDeadZone.None);
 
         if (keys.IsKeyDown(Keys.F1) && _previousKeys.IsKeyUp(Keys.F1)) _showDebug = !_showDebug;
         // Fenster verlässt den Fokus: automatisch pausieren
-        if (!IsActive && _game.Screen == Screen.Playing) _game.Pause();
+        if (!IsActive && Shot == null && _game.Screen == Screen.Playing) _game.Pause();
 
+        if (Shot != null)
+        {
+            // Fester Ablauf ohne Eingaben: Level starten, Spieler hinstellen, laufen lassen
+            if (_shotFrames == 0)
+            {
+                _game.StartLevel(Shot.Level);
+                _game.Level.Physics.Player.Position = new Vector2(Shot.X, Shot.Y);
+            }
+            keys = new KeyboardState();
+            pad = new GamePadState();
+            if (_shotFrames == Shot.Frames - 1)
+            {
+                if (Shot.Screen == "pause") _game.Pause();
+                else if (Shot.Screen == "controls") _game.OpenControls();
+                else if (Shot.Screen == "settings")
+                {
+                    _game.Pause(); // Pause → Einstellungen (dritter Eintrag)
+                    foreach (var k in new[] { Keys.Down, Keys.Down, Keys.Enter })
+                        _game.Update(0f, new Input(new KeyboardState(k), new KeyboardState()));
+                }
+            }
+        }
         _game.Update((float)gameTime.ElapsedGameTime.TotalSeconds, new Input(keys, _previousKeys, pad, _previousPad));
         if (_game.ExitRequested) Exit();
         if (_graphics.IsFullScreen != _game.Fullscreen)
@@ -129,9 +161,14 @@ public class Game1 : Game
 
         if (_game.Level is { } level)
         {
-            // Kamera folgt dem Spieler horizontal
+            // Kamera folgt dem Spieler weich und schaut etwas in Blickrichtung voraus
             float viewW = GraphicsDevice.Viewport.Width;
-            _cameraX = MathHelper.Clamp(level.Physics.PlayerPosition.X - viewW / 2f, 0f, Math.Max(0f, level.Width - viewW));
+            var p = level.Physics;
+            float target = CameraTarget(p.PlayerPosition.X, p.FacingRight, viewW, level.Width);
+            bool jump = level != _cameraLevel || MathF.Abs(target - _cameraX) > viewW; // neues Level oder Respawn: sofort hin
+            _cameraLevel = level;
+            if (_game.Screen == Screen.Playing || jump)
+                _cameraX = jump ? target : CameraStep(_cameraX, target, (float)gameTime.ElapsedGameTime.TotalSeconds);
         }
 
         _previousKeys = keys;
@@ -140,6 +177,23 @@ public class Game1 : Game
     }
 
     protected override void Draw(GameTime gameTime)
+    {
+        if (Shot != null && ++_shotFrames > Shot.Frames)
+        {
+            var view = GraphicsDevice.Viewport;
+            using var target = new RenderTarget2D(GraphicsDevice, view.Width, view.Height);
+            GraphicsDevice.SetRenderTarget(target);
+            DrawScene(gameTime);
+            GraphicsDevice.SetRenderTarget(null);
+            using (var file = System.IO.File.Create(Shot.Path)) target.SaveAsPng(file, view.Width, view.Height);
+            Exit();
+            return;
+        }
+        DrawScene(gameTime);
+        base.Draw(gameTime);
+    }
+
+    private void DrawScene(GameTime gameTime)
     {
         GraphicsDevice.Clear(Palette.Background);
         DrawBackground();
@@ -156,8 +210,6 @@ public class Game1 : Game
             DrawMenu(menu);
             _spriteBatch.End();
         }
-
-        base.Draw(gameTime);
     }
 
     private void DrawLevel(GameTime gameTime)
@@ -171,7 +223,12 @@ public class Game1 : Game
         double t = gameTime.TotalGameTime.TotalSeconds;
         // Erst Pfeiler (16 px in den Boden verlängert), dann der Boden darüber: sein Gras wächst über den Pfeilerfuß
         foreach (var p in level.Platforms)
-            if (p.Bounds.Height <= 24) DrawLedge(p.Bounds);
+            if (p.Crumble is { } c)
+            {
+                var (dx, dy, alpha) = CrumbleLook(c.State, c.Timer, c.Respawn);
+                if (alpha > 0f) DrawLedge(new Rectangle(p.Bounds.X + (int)dx, p.Bounds.Y + (int)dy, p.Bounds.Width, p.Bounds.Height), alpha);
+            }
+            else if (p.Bounds.Height <= 24) DrawLedge(p.Bounds);
             else if (p.Bounds.Top != Levels.Level.GroundY)
                 DrawBlock(p.Bounds.Bottom == Levels.Level.GroundY ? p.Bounds with { Height = p.Bounds.Height + 16 } : p.Bounds);
         foreach (var p in level.Platforms)
@@ -238,6 +295,14 @@ public class Game1 : Game
         _ => 32 + (int)(t * 6) % 5,
     };
 
+    /// <summary>Linker Bildrand, bei dem der Spieler etwas hinter der Mitte steht und man nach vorne sieht. Am Levelrand begrenzt.</summary>
+    public static float CameraTarget(float playerX, bool facingRight, float viewW, float levelW) =>
+        MathHelper.Clamp(playerX + (facingRight ? CameraLookAhead : -CameraLookAhead) - viewW / 2f, 0f, Math.Max(0f, levelW - viewW));
+
+    /// <summary>Ein weicher Kameraschritt: holt pro Sekunde einen festen Anteil des Abstands auf (unabhängig von der Bildrate).</summary>
+    public static float CameraStep(float current, float target, float dt) =>
+        target + (current - target) * MathF.Exp(-5f * dt);
+
     /// <summary>Hintergrund mit Parallaxe; gespiegelte Wiederholung, damit keine Naht sichtbar ist.</summary>
     private void DrawBackground()
     {
@@ -264,11 +329,26 @@ public class Game1 : Game
     }
 
     /// <summary>Schwebende Plattform: Insel auf Breite gestreckt, Erdzapfen hängen unten heraus.</summary>
-    private void DrawLedge(Rectangle r)
+    private void DrawLedge(Rectangle r, float alpha = 1f)
     {
         const float scale = 0.5f;
         _spriteBatch.Draw(_island, new Rectangle(r.Left - 8, r.Top - (int)(IslandSurface * scale), r.Width + 16,
-            (int)(_island.Height * scale)), Color.White);
+            (int)(_island.Height * scale)), Color.White * alpha);
+    }
+
+    /// <summary>Bröckelnde Insel: wackelt seitlich, fällt dann nach unten und verblasst,
+    /// blendet sich kurz vor dem Zurückkommen wieder ein. Gibt Versatz und Deckkraft zurück.</summary>
+    public static (float Dx, float Dy, float Alpha) CrumbleLook(CrumbleState state, float timer, float respawn)
+    {
+        const float fall = 0.5f, fadeIn = 0.4f;
+        return state switch
+        {
+            CrumbleState.Shaking => (MathF.Sin(timer * 70f) * 3f, 0f, 1f),
+            CrumbleState.Fallen when timer < fall => (0f, 490f * timer * timer * 2f, 1f - timer / fall),
+            CrumbleState.Fallen when timer > respawn - fadeIn => (0f, 0f, Math.Clamp((timer - (respawn - fadeIn)) / fadeIn, 0f, 1f) * 0.5f),
+            CrumbleState.Fallen => (0f, 0f, 0f),
+            _ => (0f, 0f, 1f),
+        };
     }
 
     /// <summary>Leben, Münzen, Level und Zeit als Text auf schwarzem Balken (nicht nur über Farbe, Pflichtenheft 3.4.2).</summary>
@@ -276,35 +356,45 @@ public class Game1 : Game
     {
         var level = _game.Level;
         var p = level.Physics;
-        string hud = $"Leben: {p.Lives}/{p.MaxLives}    Münzen: {p.Coins}/{level.Coins.Count}    Level {_game.LevelIndex + 1}/{GameJumpAble.Levels.Length}";
-        if (_game.TimeLimitOn)
-        {
-            int s = (int)MathF.Ceiling(_game.TimeLeft);
-            hud += $"    Zeit: {s / 60}:{s % 60:00}";
-        }
+        string hud = $"Leben: {p.Lives}    Münzen: {p.Coins}/{level.Coins.Count}    Level {_game.LevelIndex + 1}/{GameJumpAble.Levels.Length}";
+        hud += _game.TimeLimitOn ? $"    Restzeit: {GameJumpAble.FormatTime(_game.TimeLeft)}" : $"    Zeit: {GameJumpAble.FormatTime(_game.LevelTime)}";
 
         _spriteBatch.Begin();
         Fill(new Rectangle(0, 0, GraphicsDevice.Viewport.Width, 52), Palette.Background);
         _spriteBatch.DrawString(_font, hud, new Vector2(16, 8), Palette.Text);
+        // Meldung (Checkpoint, Treffer, Bonus) als Text unter dem HUD-Balken
+        if (_game.Message is { } message && _game.Screen == Screen.Playing)
+        {
+            var size = _font.MeasureString(message);
+            var box = new Rectangle((int)(GraphicsDevice.Viewport.Width / 2f - size.X / 2f) - 20, 64, (int)size.X + 40, (int)size.Y + 12);
+            Fill(box, Palette.Background);
+            Outline(box, Palette.Focus, 2);
+            _spriteBatch.DrawString(_font, message, new Vector2(box.X + 20, box.Y + 6), Palette.Focus);
+        }
         _spriteBatch.End();
     }
 
     private void DrawMenu(Menu menu)
     {
         var view = GraphicsDevice.Viewport.Bounds;
-        int notice = _game.Notice != null ? 1 : 0;
-        int lineH = Math.Min(60, (view.Height - 230) / (menu.Items.Count + notice)); // lange Menüs passen noch ins Bild
-        int height = 140 + (menu.Items.Count + notice) * lineH + 70;
+        string[] noticeLines = _game.Notice?.Split('\n') ?? Array.Empty<string>();
+        int notice = noticeLines.Length;
+        int rows = menu.Items.Count + notice;
+        // Lange Menüs (z. B. Einstellungen): kompakterer Kopf und Fuß, damit Zeilen und Fokusring noch Luft haben
+        bool compact = rows * 60 > view.Height - 230;
+        int top = compact ? 100 : 130, bottom = compact ? 65 : 80;
+        int lineH = Math.Min(60, (view.Height - 10 - top - bottom) / rows);
+        int height = top + rows * lineH + bottom;
         var panel = new Rectangle(view.Center.X - 520, view.Center.Y - height / 2, 1040, height);
         Fill(panel, Palette.Background);
         Outline(panel, Palette.Text, 2);
 
-        int y = panel.Top + 30;
+        int y = panel.Top + (compact ? 14 : 30);
         Centered(menu.Title, y, Palette.Text, 1.4f);
-        y += 100;
-        if (_game.Notice != null)
+        y = panel.Top + top;
+        foreach (var line in noticeLines)
         {
-            Centered(_game.Notice, y, Palette.Hint, 1f);
+            Centered(line, y, Palette.Hint, 1f);
             y += lineH;
         }
 
@@ -316,14 +406,15 @@ public class Game1 : Game
             {
                 // Fokusring + Pfeile: Fokus ist nicht nur an der Farbe erkennbar
                 var size = _font.MeasureString(label);
-                Outline(new Rectangle(view.Center.X - (int)size.X / 2 - 40, y - 6, (int)size.X + 80, (int)size.Y + 12), Palette.Focus, 4);
+                int pad = Math.Min(6, (lineH - (int)size.Y) / 2 - 1); // Ring berührt die Nachbarzeilen nie
+                Outline(new Rectangle(view.Center.X - (int)size.X / 2 - 40, y - pad, (int)size.X + 80, (int)size.Y + 2 * pad), Palette.Focus, 4);
                 label = "> " + label + " <";
             }
             Centered(label, y, focused ? Palette.Focus : Palette.Text, 1f);
             y += lineH;
         }
 
-        Centered("Pfeiltasten: Auswählen   Enter: Bestätigen   Esc: Zurück", panel.Bottom - 50, Palette.Hint, 0.75f);
+        Centered("Pfeiltasten: Auswählen   Enter: Bestätigen   Esc: Zurück", panel.Bottom - (compact ? 45 : 50), Palette.Hint, 0.75f);
     }
 
     private void Centered(string text, int y, Color color, float scale)

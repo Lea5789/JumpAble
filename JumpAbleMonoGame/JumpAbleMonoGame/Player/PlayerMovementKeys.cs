@@ -28,13 +28,22 @@ public class PlayerMovementKeys
         return true;
     }
 
-    /// <summary>-1 links, 0 stehen, 1 rechts.</summary>
+    /// <summary>Unterhalb dieser Auslenkung zählt der Stick als losgelassen (Zittern, abgenutzte Sticks).</summary>
+    public const float StickDeadZone = 0.2f;
+
+    /// <summary>-1 links, 0 stehen, 1 rechts. Tasten und Steuerkreuz geben volles Tempo,
+    /// der Analogstick stufenlos: leicht gedrückt = gehen, ganz gedrückt = laufen.</summary>
     public float Move(Input input)
     {
         float move = 0f;
-        if (input.Down(this[MoveAction.Left]) || input.Down(Buttons.DPadLeft) || input.Down(Buttons.LeftThumbstickLeft)) move -= 1f;
-        if (input.Down(this[MoveAction.Right]) || input.Down(Buttons.DPadRight) || input.Down(Buttons.LeftThumbstickRight)) move += 1f;
-        return move;
+        if (input.Down(this[MoveAction.Left]) || input.Down(Buttons.DPadLeft)) move -= 1f;
+        if (input.Down(this[MoveAction.Right]) || input.Down(Buttons.DPadRight)) move += 1f;
+        if (move != 0f) return move;
+        float stick = input.StickX;
+        if (Math.Abs(stick) < StickDeadZone) return 0f;
+        // Nach der Totzone wieder bei 0 anfangen, damit auch langsames Gehen möglich ist
+        float amount = (Math.Abs(stick) - StickDeadZone) / (1f - StickDeadZone);
+        return Math.Sign(stick) * Math.Clamp(0.25f + 0.75f * amount, 0f, 1f);
     }
 
     public bool JumpPressed(Input input) => input.Pressed(this[MoveAction.Jump]) || input.Pressed(Buttons.A);

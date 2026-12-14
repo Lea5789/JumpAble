@@ -6,7 +6,19 @@ Ein besonderer Schwerpunkt des Projekts liegt auf der **Barrierefreiheit (Access
 
 ## 🎮 Features
 
-- 2D-Jump-and-Run mit 3 spielbaren Leveln, nacheinander oder über „Level wählen“
+- 2D-Jump-and-Run mit 5 spielbaren Leveln (Erste Schritte, Stachelpfad, Abgrundtal, Fahrende Inseln, Gipfelsturm), nacheinander oder über „Level wählen“
+- Fahrende Inseln und Aufzüge (Level 4 und 5): wer darauf steht, fährt mit; seitlich wird man weggeschoben statt eingeklemmt
+- Levelname wird beim Start eingeblendet, Level 1 und 4 erklären die Steuerung mit kurzen Tipps (abschaltbar, zeigen die aktuelle Tastenbelegung)
+- Meldungen im HUD für Checkpoint, Treffer, Kombo und Bonus: jeder wichtige Ton ist auch als Text sichtbar
+- Alle Münzen eines Levels gesammelt: +1 Leben
+- Mehrere Wildschweine ohne Landung besiegt: Kombo-Meldung
+- Spielzeit im HUD, Bestzeit je Level (Levelende, Levelauswahl, Siegbildschirm mit Summe aller Bestzeiten)
+- Game Over nach erreichtem Checkpoint: „Ab Checkpoint weiterspielen“ mit vollen Leben (zählt nicht als Bestzeit)
+- Pausemenü: „Level überspringen“, falls man an einer Stelle nicht weiterkommt
+- Hauptmenü: Seite „Steuerung“ mit der aktuellen Belegung
+- Kamera folgt weich und schaut etwas in Blickrichtung voraus
+- Hilfsmodus „Unverwundbar“ (Einstellungen): Gegner und Stacheln schaden nicht, Stürze führen ohne Lebensverlust zum Checkpoint (Lauf zählt nicht als Bestzeit)
+- Analogstick stufenlos: leicht gedrückt = gehen (eigene Geh-Animation), ganz gedrückt = laufen; Totzone gegen Zittern
 - Hauptmenü, Levelauswahl, Pause-Menü, Einstellungen, Game-Over- und Levelende-Bildschirm
 - Checkpoint-Fahnen: ein Sturz in den Abgrund kostet ein Leben, weiter geht es am letzten Checkpoint
 - Kurzer Druck auf Springen = kleiner Sprung, gedrückt halten = voller Sprung
@@ -42,10 +54,13 @@ nutzt Arial als Schrift und erzeugte Pieptöne.
 | Enter oder Leertaste | Im Menü bestätigen |
 | F1 | Physik-Umrisse anzeigen (Entwicklung) |
 
+Entwicklung: `JumpAbleMonoGame.exe --shot bild.png <level 1-5> <x> <y> <frames> [pause|controls|settings]` startet ein Level,
+stellt den Spieler auf (x, y), lässt die angegebene Zahl an Bildern laufen, speichert ein Bildschirmfoto und beendet sich.
+
 Links, Rechts und Springen lassen sich unter **Einstellungen** umbelegen: Eintrag wählen, Enter drücken,
 dann die neue Taste drücken (Esc bricht ab). Ist die Taste schon belegt, werden die beiden Belegungen getauscht.
 
-Controller: Steuerkreuz/linker Stick laufen, A springt und bestätigt, Start pausiert, B geht zurück.
+Controller: Steuerkreuz oder linker Stick (stufenlos) laufen, A springt und bestätigt, Start pausiert, B geht zurück.
 
 ## 🗂️ Projektstruktur
 
@@ -56,7 +71,7 @@ Controller: Steuerkreuz/linker Stick laufen, A springt und bestätigt, Start pau
 | `Input.cs` | Tastatur- und Controllerzustand (dieser und letzter Frame) |
 | `Player/PlayerMovementKeys.cs` | Tastenbelegung |
 | `UI/Menu.cs`, `UI/Palette.cs` | Menüs mit Fokus, UI-Farben mit Kontrastprüfung |
-| `Levels/` | `Level` (Bausteine) und `Level1`–`Level3` |
+| `Levels/` | `Level` (Bausteine, Tipps, fahrende Inseln) und `Level1`–`Level5` |
 | `Physics/` | Eigene Physik-Engine und Spielregeln (`PlatformerPhysics`) |
 | `JumpAbleMonoGame.Tests/` | Automatische Tests (xUnit) |
 

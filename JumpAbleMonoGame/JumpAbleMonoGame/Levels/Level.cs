@@ -25,7 +25,11 @@ public abstract class Level
     public List<Rectangle> Hazards { get; } = new();
     public List<Rectangle> Checkpoints { get; } = new();
     public Rectangle Goal { get; private set; }
+    /// <summary>Tipps, die erscheinen, sobald der Spieler X erreicht. {left}, {right}, {jump} werden durch die aktuelle Belegung ersetzt.</summary>
+    public List<(int X, string Text)> Hints { get; } = new();
 
+    /// <summary>Name, der beim Levelstart eingeblendet wird und in der Levelauswahl steht.</summary>
+    public abstract string Name { get; }
     public abstract int Width { get; }
     public virtual int Height => 720;
     public abstract Vector2 PlayerStart { get; }
@@ -57,11 +61,30 @@ public abstract class Level
     // TODO Background
     // TODO start and Pause Logic
 
+    /// <summary>Tipp, der im HUD erscheint, sobald der Spieler x erreicht (aufsteigend anlegen).</summary>
+    protected void Hint(int x, string text) => Hints.Add((x, text));
+
     /// <summary>Boden von x bis x+width. Lücken zwischen Bodenstücken sind Abgründe.</summary>
     protected void Ground(int x, int width) => Block(x, GroundY, width, GroundHeight);
 
     /// <summary>Schwebende Plattform, y = Oberkante.</summary>
     protected void Ledge(int x, int y, int width) => Block(x, y, width, 24);
+
+    /// <summary>Fahrende Plattform, y = Oberkante. Fährt um (dx, dy) und zurück.
+    /// Im Leicht-Modus 40 px breiter und langsamer.</summary>
+    protected void MovingLedge(int x, int y, int width, int dx, int dy, float speed)
+    {
+        if (Easy) { x -= 20; width += 40; speed *= 0.7f; }
+        Platforms.Add(new Platform(Physics, new Rectangle(x, y, width, 24), new Vector2(dx, dy), speed));
+    }
+
+    /// <summary>Bröckelnde Insel, y = Oberkante: bricht kurz nach dem Betreten weg und kommt nach 3 s wieder.
+    /// Im Leicht-Modus 30 px breiter und hält länger.</summary>
+    protected void CrumblingLedge(int x, int y, int width)
+    {
+        if (Easy) { x -= 15; width += 30; }
+        Platforms.Add(new Platform(Physics, new Rectangle(x, y, width, 24), Easy ? 1.2f : 0.6f));
+    }
 
     /// <summary>Fester Block (Stufe, Säule), y = Oberkante.</summary>
     protected void Block(int x, int y, int width, int height) =>

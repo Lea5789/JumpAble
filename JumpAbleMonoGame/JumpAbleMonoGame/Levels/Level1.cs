@@ -12,12 +12,19 @@ public class Level1 : Level
 {
     public Level1(bool easy = false) : base(easy) { }
 
+    public override string Name => "Erste Schritte";
     public override int Width => 5500;
     public override Vector2 PlayerStart => new(80, GroundY - 24);
 
     protected override void Build()
     {
         int step = Easy ? 120 : 60; // Breite der Trittplattformen
+
+        Hint(140, "Laufen: {left} / {right}    Springen: {jump}");
+        Hint(240, "Springen gedrückt halten = hoher Sprung");
+        Hint(500, "Spring von oben auf das Wildschwein!");
+        Hint(820, "Spring über den Abgrund");
+        Hint(2380, "Checkpoint: nach einem Sturz geht es hier weiter");
 
         // 1) Start: erste Plattform, schnelles Wildschwein, Stacheln vor dem Abgrund
         Ground(0, 900);
