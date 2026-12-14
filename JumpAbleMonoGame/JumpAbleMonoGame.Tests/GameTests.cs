@@ -479,7 +479,7 @@ public class GameTests
         {
             Assert.InRange(Game1.KnightFrame(PlayerState.Run, -220f, 220f, t), 0, 11);  // laufen
             Assert.InRange(Game1.KnightFrame(PlayerState.Run, 60f, 220f, t), 37, 61);   // gehen (Analogstick)
-            Assert.InRange(Game1.KnightFrame(PlayerState.Idle, 0f, 220f, t), 32, 36);
+            Assert.Equal(35, Game1.KnightFrame(PlayerState.Idle, 0f, 220f, t)); // Stand: festes Frame, kein Zappeln
         }
         Assert.Equal(20, Game1.KnightFrame(PlayerState.Jump, 0f, 220f, 1));
         Assert.Equal(24, Game1.KnightFrame(PlayerState.Fall, 0f, 220f, 1));

@@ -201,7 +201,7 @@ public class Game1 : Game
 
         if (_game.CurrentMenu is { } menu)
         {
-            _spriteBatch.Begin();
+            _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
             DrawMenu(menu);
             _spriteBatch.End();
         }
@@ -213,10 +213,22 @@ public class Game1 : Game
         var physics = level.Physics;
 
         var camera = Matrix.CreateTranslation(-MathF.Round(_cameraX), 0f, 0f);
-        _spriteBatch.Begin(transformMatrix: camera, samplerState: SamplerState.PointWrap); // Wrap: Erde und Stacheln kacheln sich selbst
+        // Wrap nur für Boden und Stacheln, die sich selbst kacheln; alles andere PointClamp (kein Übersprechen an Sheet-Rändern)
+        _spriteBatch.Begin(transformMatrix: camera, samplerState: SamplerState.PointWrap);
 
         double t = gameTime.TotalGameTime.TotalSeconds;
         // Erst Pfeiler (16 px in den Boden verlängert), dann der Boden darüber: sein Gras wächst über den Pfeilerfuß
+        foreach (var p in level.Platforms)
+            if (p.Crumble == null && p.Bounds.Height > 24 && p.Bounds.Top != Levels.Level.GroundY)
+                DrawBlock(p.Bounds.Bottom == Levels.Level.GroundY ? p.Bounds with { Height = p.Bounds.Height + 16 } : p.Bounds);
+        foreach (var p in level.Platforms)
+            if (p.Bounds.Top == Levels.Level.GroundY) DrawBlock(p.Bounds);
+        // Stacheln 8 px länger gezeichnet, der Fuß steckt im Grasband (nur Grafik, Hitbox bleibt)
+        foreach (var h in level.Hazards)
+            _spriteBatch.Draw(_spikes, new Rectangle(h.X, h.Y, h.Width, h.Height + 8), new Rectangle(0, 0, h.Width, h.Height + 8), Color.White);
+        _spriteBatch.End();
+
+        _spriteBatch.Begin(transformMatrix: camera, samplerState: SamplerState.PointClamp);
         foreach (var p in level.Platforms)
             if (p.Crumble is { } c)
             {
@@ -224,13 +236,6 @@ public class Game1 : Game
                 if (alpha > 0f) DrawLedge(new Rectangle(p.Bounds.X + (int)dx, p.Bounds.Y + (int)dy, p.Bounds.Width, p.Bounds.Height), alpha);
             }
             else if (p.Bounds.Height <= 24) DrawLedge(p.Bounds);
-            else if (p.Bounds.Top != Levels.Level.GroundY)
-                DrawBlock(p.Bounds.Bottom == Levels.Level.GroundY ? p.Bounds with { Height = p.Bounds.Height + 16 } : p.Bounds);
-        foreach (var p in level.Platforms)
-            if (p.Bounds.Top == Levels.Level.GroundY) DrawBlock(p.Bounds);
-        // Stacheln 8 px länger gezeichnet, der Fuß steckt im Grasband (nur Grafik, Hitbox bleibt)
-        foreach (var h in level.Hazards)
-            _spriteBatch.Draw(_spikes, new Rectangle(h.X, h.Y, h.Width, h.Height + 8), new Rectangle(0, 0, h.Width, h.Height + 8), Color.White);
         // Erreichter Checkpoint: Banner oben und grün, sonst unten und grau (Frame 1 / 0)
         foreach (var cp in level.Checkpoints)
             _spriteBatch.Draw(_checkpoint, cp, new Rectangle(physics.RespawnPoint.X == cp.Center.X ? 40 : 0, 0, 40, 80), Color.White);
@@ -279,7 +284,7 @@ public class Game1 : Game
         _spriteBatch.End();
     }
 
-    /// <summary>Frame im Knight-Sheet: Laufen 0-11, Springen 12-36 (Stehen 32-36), Gehen 37-61.
+    /// <summary>Frame im Knight-Sheet: Laufen 0-11, Springen 12-36 (Stehen 35), Gehen 37-61.
     /// Langsam (Analogstick) wird gegangen, schnell gelaufen.</summary>
     public static int KnightFrame(PlayerState state, float speedX, float moveSpeed, double t) => state switch
     {
@@ -287,7 +292,7 @@ public class Game1 : Game
         PlayerState.Fall => 24,
         PlayerState.Run when MathF.Abs(speedX) >= moveSpeed * 0.6f => (int)(t * 20) % 12,
         PlayerState.Run => 37 + (int)(t * 25) % 25,
-        _ => 32 + (int)(t * 6) % 5,
+        _ => 35, // festes Stand-Frame: 32-36 durchzuschalten (Landephase) wirkte wie Bewegung im Stand
     };
 
     /// <summary>Linker Bildrand, bei dem der Spieler etwas hinter der Mitte steht und man nach vorne sieht. Am Levelrand begrenzt.</summary>
@@ -354,7 +359,7 @@ public class Game1 : Game
         string hud = $"Leben: {p.Lives}    Münzen: {p.Coins}/{level.Coins.Count}    Level {_game.LevelIndex + 1}/{GameJumpAble.Levels.Length}";
         hud += _game.TimeLimitOn ? $"    Restzeit: {GameJumpAble.FormatTime(_game.TimeLeft)}" : $"    Zeit: {GameJumpAble.FormatTime(_game.LevelTime)}";
 
-        _spriteBatch.Begin();
+        _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
         Fill(new Rectangle(0, 0, GraphicsDevice.Viewport.Width, 52), Palette.Background);
         _spriteBatch.DrawString(_font, hud, new Vector2(16, 8), Palette.Text);
         // Meldung (Checkpoint, Treffer, Bonus) als Text unter dem HUD-Balken
