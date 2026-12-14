@@ -401,7 +401,7 @@ public class GameTests
     }
 
     [Fact]
-    public void SettingsCycleSpeedLivesSoundFullscreen()
+    public void SettingsCycleSpeedLivesSound()
     {
         var g = new GameJumpAble();
         OpenSettings(g);
@@ -414,9 +414,6 @@ public class GameTests
         g.Update(Dt, Press(Keys.Down));
         g.Update(Dt, Press(Keys.Enter));
         Assert.False(g.SoundOn);
-        g.Update(Dt, Press(Keys.Down));
-        g.Update(Dt, Press(Keys.Enter));
-        Assert.True(g.Fullscreen);
     }
 
     [Fact]
@@ -424,7 +421,7 @@ public class GameTests
     {
         var g = new GameJumpAble();
         OpenSettings(g);
-        for (int i = 0; i < 8; i++) g.Update(Dt, Press(Keys.Down));
+        for (int i = 0; i < 7; i++) g.Update(Dt, Press(Keys.Down));
         g.Update(Dt, Press(Keys.Enter));
         Assert.True(g.EasyMode);
 

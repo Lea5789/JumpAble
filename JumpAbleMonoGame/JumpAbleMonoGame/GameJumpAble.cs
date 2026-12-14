@@ -43,8 +43,6 @@ public class GameJumpAble
     public int StartLives { get; set; } = 3;
     /// <summary>Leicht-Modus: Hilfsplattformen, mehr Checkpoints, weniger Stacheln, langsamere Gegner. Gilt ab dem nächsten Levelstart.</summary>
     public bool EasyMode { get; set; }
-    /// <summary>Wird von <see cref="Game1"/> angewendet.</summary>
-    public bool Fullscreen { get; set; }
     /// <summary>Tipps im Level anzeigen (z. B. Steuerung am Anfang von Level 1).</summary>
     public bool HintsOn { get; set; } = true;
     /// <summary>Hilfsmodus: kein Schaden durch Gegner/Stacheln, Stürze kosten kein Leben. Wirkt sofort, Lauf zählt dann nicht als Bestzeit.</summary>
@@ -134,7 +132,6 @@ public class GameJumpAble
             .Add(() => $"Spieltempo: {GameSpeed * 100:0} %", () => GameSpeed = Next(GameSpeedOptions, GameSpeed))
             .Add(() => $"Leben: {StartLives}", () => StartLives = Next(LivesOptions, StartLives))
             .Add(() => "Sound: " + (SoundOn ? "An" : "Aus"), () => SoundOn = !SoundOn)
-            .Add(() => "Vollbild: " + (Fullscreen ? "An" : "Aus"), () => Fullscreen = !Fullscreen)
             .Add(() => "Leicht-Modus: " + (EasyMode ? "An" : "Aus") + (Level != null && Level.Easy != EasyMode ? " (ab Levelstart)" : ""),
                 () => EasyMode = !EasyMode)
             .Add(() => "Tipps: " + (HintsOn ? "An" : "Aus"), () => HintsOn = !HintsOn)

@@ -153,11 +153,6 @@ public class Game1 : Game
         }
         _game.Update((float)gameTime.ElapsedGameTime.TotalSeconds, new Input(keys, _previousKeys, pad, _previousPad));
         if (_game.ExitRequested) Exit();
-        if (_graphics.IsFullScreen != _game.Fullscreen)
-        {
-            _graphics.IsFullScreen = _game.Fullscreen;
-            _graphics.ApplyChanges();
-        }
 
         if (_game.Level is { } level)
         {
