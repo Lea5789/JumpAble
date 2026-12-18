@@ -25,6 +25,9 @@ public class Game1 : Game
 
     private readonly GraphicsDeviceManager _graphics;
     private SpriteBatch _spriteBatch;
+    /// <summary>Feste Spielauflösung. Jedes Bild wird so gezeichnet und dann auf Fenster/Bildschirm skaliert.</summary>
+    public const int ViewWidth = 1280, ViewHeight = 720;
+    private RenderTarget2D _frame;
     private Texture2D _pixel, _background, _grass, _dirt, _island, _coin, _knight, _boar, _shadow, _spikes, _checkpoint, _goal;
     private SpriteFont _font;
     private PhysicsDebugDrawer _debugDrawer;
@@ -52,8 +55,9 @@ public class Game1 : Game
     public Game1()
     {
         _graphics = new GraphicsDeviceManager(this);
-        _graphics.PreferredBackBufferWidth = 1280;
-        _graphics.PreferredBackBufferHeight = 720;
+        _graphics.PreferredBackBufferWidth = ViewWidth;
+        _graphics.PreferredBackBufferHeight = ViewHeight;
+        _graphics.HardwareModeSwitch = false; // Vollbild als randloses Fenster: kein Umschalten der Bildschirmauflösung
         Content.RootDirectory = "Content";
         IsMouseVisible = false; // Bedienung nur per Tastatur/Controller
         Window.Title = "JumpAble";
@@ -62,6 +66,7 @@ public class Game1 : Game
     protected override void LoadContent()
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
+        _frame = new RenderTarget2D(GraphicsDevice, ViewWidth, ViewHeight);
         _pixel = new Texture2D(GraphicsDevice, 1, 1);
         _pixel.SetData(new[] { Color.White });
         _font = Content.Load<SpriteFont>("Font");
@@ -153,11 +158,12 @@ public class Game1 : Game
         }
         _game.Update((float)gameTime.ElapsedGameTime.TotalSeconds, new Input(keys, _previousKeys, pad, _previousPad));
         if (_game.ExitRequested) Exit();
+        if (_graphics.IsFullScreen != _game.Fullscreen) ApplyFullscreen(_game.Fullscreen);
 
         if (_game.Level is { } level)
         {
             // Kamera folgt dem Spieler weich und schaut etwas in Blickrichtung voraus
-            float viewW = GraphicsDevice.Viewport.Width;
+            float viewW = ViewWidth; // Spielauflösung, nicht Fenstergröße (im Vollbild größer)
             var p = level.Physics;
             float target = CameraTarget(p.PlayerPosition.X, p.FacingRight, viewW, level.Width);
             bool jump = level != _cameraLevel || MathF.Abs(target - _cameraX) > viewW; // neues Level oder Respawn: sofort hin
@@ -171,20 +177,43 @@ public class Game1 : Game
         base.Update(gameTime);
     }
 
+    /// <summary>Vollbild = randloses Fenster in Bildschirmgröße; zurück ins Fenster mit 1280×720.</summary>
+    private void ApplyFullscreen(bool on)
+    {
+        var display = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
+        _graphics.PreferredBackBufferWidth = on ? display.Width : ViewWidth;
+        _graphics.PreferredBackBufferHeight = on ? display.Height : ViewHeight;
+        _graphics.IsFullScreen = on;
+        _graphics.ApplyChanges();
+    }
+
+    /// <summary>Bereich im Fenster, in den das 1280×720-Bild passt (Seitenverhältnis bleibt, Rest schwarz).</summary>
+    public static Rectangle Letterbox(int screenW, int screenH)
+    {
+        float scale = Math.Min(screenW / (float)ViewWidth, screenH / (float)ViewHeight);
+        int w = (int)(ViewWidth * scale), h = (int)(ViewHeight * scale);
+        return new Rectangle((screenW - w) / 2, (screenH - h) / 2, w, h);
+    }
+
     protected override void Draw(GameTime gameTime)
     {
+        // Immer in fester Auflösung zeichnen, damit Welt, HUD und Menüs bei jeder Fenstergröße gleich aussehen
+        GraphicsDevice.SetRenderTarget(_frame);
+        DrawScene(gameTime);
+        GraphicsDevice.SetRenderTarget(null);
+
         if (Shot != null && ++_shotFrames > Shot.Frames)
         {
-            var view = GraphicsDevice.Viewport;
-            using var target = new RenderTarget2D(GraphicsDevice, view.Width, view.Height);
-            GraphicsDevice.SetRenderTarget(target);
-            DrawScene(gameTime);
-            GraphicsDevice.SetRenderTarget(null);
-            using (var file = System.IO.File.Create(Shot.Path)) target.SaveAsPng(file, view.Width, view.Height);
+            using (var file = System.IO.File.Create(Shot.Path)) _frame.SaveAsPng(file, ViewWidth, ViewHeight);
             Exit();
             return;
         }
-        DrawScene(gameTime);
+
+        GraphicsDevice.Clear(Color.Black);
+        var pp = GraphicsDevice.PresentationParameters;
+        _spriteBatch.Begin(samplerState: SamplerState.LinearClamp);
+        _spriteBatch.Draw(_frame, Letterbox(pp.BackBufferWidth, pp.BackBufferHeight), Color.White);
+        _spriteBatch.End();
         base.Draw(gameTime);
     }
 

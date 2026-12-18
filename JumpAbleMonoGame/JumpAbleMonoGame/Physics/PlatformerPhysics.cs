@@ -45,6 +45,9 @@ namespace MyGame.Physics
         public float KillY { get; set; } = float.PositiveInfinity;
         /// <summary>Hilfsmodus: Gegner und Stacheln schaden nicht, ein Sturz kostet kein Leben (nur zurück zum Checkpoint).</summary>
         public bool Invincible { get; set; }
+        /// <summary>Normaler Modus: jeder Treffer (Gegner, Stacheln) setzt den Spieler zum letzten Checkpoint bzw. Start zurück.
+        /// Aus (Leicht-Modus): nach einem Treffer geht es an Ort und Stelle weiter.</summary>
+        public bool RespawnOnDamage { get; set; }
 
         public PhysicsWorld World { get; } = new PhysicsWorld(new MyPhysicsEngine());
         public IPhysicsBody Player { get; private set; }
@@ -343,7 +346,7 @@ namespace MyGame.Physics
                         CoinCollected?.Invoke(Coins);
                         break;
                     case BodyKind.Hazard:
-                        Damage();
+                        if (Damage()) return; // zurückgesetzt: Rest der alten Stelle nicht mehr auswerten
                         break;
                     case BodyKind.Enemy when IsDead || IsLevelComplete:
                         break;
@@ -353,7 +356,7 @@ namespace MyGame.Physics
                         KillEnemy(b);
                         break;
                     case BodyKind.Enemy:
-                        Damage();
+                        if (Damage()) return;
                         break;
                     case BodyKind.Checkpoint:
                         var c = b.Position + new Vector2(0f, ((BoxShape)b.Shape).HalfExtents.Y - half.Y);
@@ -415,15 +418,28 @@ namespace MyGame.Physics
             Respawned?.Invoke();
         }
 
-        private void Damage()
+        /// <summary>Treffer: ein Leben weniger. true, wenn der Spieler dabei zum Checkpoint/Start zurückgesetzt wurde.</summary>
+        private bool Damage()
         {
-            if (Invincible || IsInvulnerable || IsDead || IsLevelComplete) return;
+            if (Invincible || IsInvulnerable || IsDead || IsLevelComplete) return false;
             Lives--;
             _invulnerable = InvulnerabilityTime;
-            Player.LinearVelocity = new Vector2(Player.LinearVelocity.X, -JumpSpeed * 0.5f); // kleiner Rückstoß
             _jumpRising = false;
             PlayerDamaged?.Invoke(Lives);
-            if (Lives == 0) PlayerDied?.Invoke();
+            if (Lives == 0)
+            {
+                PlayerDied?.Invoke();
+                return false;
+            }
+            if (RespawnOnDamage)
+            {
+                Player.LinearVelocity = Vector2.Zero;
+                Player.Position = RespawnPoint;
+                Respawned?.Invoke();
+                return true;
+            }
+            Player.LinearVelocity = new Vector2(Player.LinearVelocity.X, -JumpSpeed * 0.5f); // kleiner Rückstoß
+            return false;
         }
 
         private bool IsSolid(Rectangle area) =>

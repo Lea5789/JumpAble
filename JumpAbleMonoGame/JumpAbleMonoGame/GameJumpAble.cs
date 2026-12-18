@@ -43,6 +43,8 @@ public class GameJumpAble
     public int StartLives { get; set; } = 3;
     /// <summary>Leicht-Modus: Hilfsplattformen, mehr Checkpoints, weniger Stacheln, langsamere Gegner. Gilt ab dem nächsten Levelstart.</summary>
     public bool EasyMode { get; set; }
+    /// <summary>Vollbild: das Spiel füllt den ganzen Bildschirm (randloses Fenster, skaliert). Wird von <see cref="Game1"/> angewendet.</summary>
+    public bool Fullscreen { get; set; }
     /// <summary>Tipps im Level anzeigen (z. B. Steuerung am Anfang von Level 1).</summary>
     public bool HintsOn { get; set; } = true;
     /// <summary>Hilfsmodus: kein Schaden durch Gegner/Stacheln, Stürze kosten kein Leben. Wirkt sofort, Lauf zählt dann nicht als Bestzeit.</summary>
@@ -136,6 +138,7 @@ public class GameJumpAble
                 () => EasyMode = !EasyMode)
             .Add(() => "Tipps: " + (HintsOn ? "An" : "Aus"), () => HintsOn = !HintsOn)
             .Add(() => "Unverwundbar: " + (Invincible ? "An" : "Aus"), () => Invincible = !Invincible)
+            .Add(() => "Vollbild: " + (Fullscreen ? "An" : "Aus"), () => Fullscreen = !Fullscreen)
             .Add("Zurück", () => SetScreen(_settingsReturn));
 
         _pause = new Menu("Pause")
@@ -199,6 +202,7 @@ public class GameJumpAble
         ShowMessage(null);
         var p = Level.Physics;
         p.MaxLives = p.Lives = StartLives;
+        p.RespawnOnDamage = !easy; // normaler Modus: Treffer = zurück zum Checkpoint/Start
         p.Jumped += () => Play(Sfx.Jump);
         p.CoinCollected += coins =>
         {
@@ -354,11 +358,12 @@ public class GameJumpAble
         EndScreen(Screen.Victory, notice);
     }
 
-    /// <summary>Game Over: mit erreichtem Checkpoint kann man dort mit vollen Leben weiterspielen.</summary>
+    /// <summary>Game Over: das Level beginnt von vorne. Nur im Leicht-Modus kann man mit erreichtem
+    /// Checkpoint dort mit vollen Leben weiterspielen.</summary>
     private void GameOver(string reason)
     {
         var p = Level.Physics;
-        _gameOverCheckpoint = p.RespawnPoint != Level.PlayerStart ? p.RespawnPoint : null;
+        _gameOverCheckpoint = Level.Easy && p.RespawnPoint != Level.PlayerStart ? p.RespawnPoint : null;
         _gameOver.Items.Clear();
         // Gleicher Schwierigkeitsgrad wie im verlorenen Lauf: nur dort gibt es diesen Checkpoint sicher
         bool easy = Level.Easy;

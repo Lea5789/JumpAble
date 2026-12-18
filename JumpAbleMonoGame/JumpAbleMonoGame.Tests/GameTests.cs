@@ -888,9 +888,10 @@ public class GameTests
     }
 
     [Fact]
-    public void GameOverAfterCheckpointOffersContinueThere()
+    public void GameOverAfterCheckpointOffersContinueThereInEasyMode()
     {
-        var g = StartedGame(1);
+        var g = new GameJumpAble { EasyMode = true };
+        g.StartLevel(1);
         var cp = g.Level.Checkpoints[0];
         g.Level.Physics.Player.Position = new Vector2(cp.Center.X, Levels.Level.GroundY - 24);
         g.Update(Dt, None);
@@ -913,6 +914,21 @@ public class GameTests
         Assert.Null(g.BestTime(1));
         Assert.EndsWith("·  geschafft", typeof(GameJumpAble).GetMethod("LevelSelectLabel",
             System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(g, new object[] { 1 }) as string);
+    }
+
+    [Fact]
+    public void GameOverAfterCheckpointInNormalModeRestartsLevel()
+    {
+        var g = StartedGame(1);
+        var cp = g.Level.Checkpoints[0];
+        g.Level.Physics.Player.Position = new Vector2(cp.Center.X, Levels.Level.GroundY - 24);
+        g.Update(Dt, None);
+        Assert.NotEqual(g.Level.PlayerStart, g.Level.Physics.RespawnPoint);
+        LoseAllLives(g);
+        Assert.Equal(new[] { "Level neu starten", "Hauptmenü" }, g.CurrentMenu.Items.Select(i => i.Label()));
+        g.Update(Dt, Press(Keys.Enter));
+        Assert.False(g.ContinuedFromCheckpoint);
+        Assert.Equal(g.Level.PlayerStart.X, g.Level.Physics.PlayerPosition.X, 1);
     }
 
     [Fact]
@@ -1140,6 +1156,73 @@ public class GameTests
         for (int i = 0; i < index; i++) g.Update(Dt, Press(Keys.Down));
         g.Update(Dt, Press(Keys.Enter));
         Assert.True(g.Invincible);
+    }
+
+    [Fact]
+    public void FullscreenToggleInSettings()
+    {
+        var g = new GameJumpAble();
+        OpenSettings(g);
+        int index = g.CurrentMenu.Items.FindIndex(i => i.Label().StartsWith("Vollbild"));
+        Assert.Equal("Vollbild: Aus", g.CurrentMenu.Items[index].Label());
+        for (int i = 0; i < index; i++) g.Update(Dt, Press(Keys.Down));
+        g.Update(Dt, Press(Keys.Enter));
+        Assert.True(g.Fullscreen);
+        Assert.Equal("Vollbild: An", g.CurrentMenu.Items[index].Label());
+    }
+
+    [Theory]
+    [InlineData(1280, 720, 0, 0, 1280, 720)]     // Fenster
+    [InlineData(1920, 1080, 0, 0, 1920, 1080)]   // Full HD: füllt alles
+    [InlineData(1920, 1200, 0, 60, 1920, 1080)]  // 16:10: Balken oben/unten
+    [InlineData(2560, 1080, 320, 0, 1920, 1080)] // Ultrawide: Balken links/rechts
+    public void LetterboxKeepsAspectRatio(int screenW, int screenH, int x, int y, int w, int h)
+    {
+        Assert.Equal(new Rectangle(x, y, w, h), Game1.Letterbox(screenW, screenH));
+    }
+
+    [Fact]
+    public void NormalModeHitResetsToStartWithoutCheckpoint()
+    {
+        var g = StartedGame(1);
+        var p = g.Level.Physics;
+        var spikes = g.Level.Hazards[0];
+        p.Player.Position = new Vector2(spikes.Center.X, spikes.Top - 10);
+        g.Update(Dt, None);
+        Assert.Equal(p.MaxLives - 1, p.Lives);
+        Assert.Equal(g.Level.PlayerStart, p.PlayerPosition);
+        Assert.Equal(Vector2.Zero, p.PlayerVelocity);
+    }
+
+    [Fact]
+    public void NormalModeHitResetsToLastCheckpoint()
+    {
+        var g = StartedGame(1);
+        var p = g.Level.Physics;
+        var cp = g.Level.Checkpoints[0];
+        p.Player.Position = new Vector2(cp.Center.X, Levels.Level.GroundY - 24);
+        g.Update(Dt, None);
+        var respawn = p.RespawnPoint;
+        Assert.NotEqual(g.Level.PlayerStart, respawn);
+
+        var boar = g.Level.Enemies.First(e => e.Bounds.Bottom == Levels.Level.GroundY).Bounds;
+        p.Player.Position = new Vector2(boar.Center.X, Levels.Level.GroundY - 24); // seitlich im Wildschwein
+        g.Update(Dt, None);
+        Assert.Equal(p.MaxLives - 1, p.Lives);
+        Assert.Equal(respawn, p.PlayerPosition);
+    }
+
+    [Fact]
+    public void EasyModeHitKeepsPlayerInPlace()
+    {
+        var g = new GameJumpAble { EasyMode = true };
+        g.StartLevel(1);
+        var p = g.Level.Physics;
+        var spikes = g.Level.Hazards[0];
+        p.Player.Position = new Vector2(spikes.Center.X, spikes.Top - 10);
+        g.Update(Dt, None);
+        Assert.Equal(p.MaxLives - 1, p.Lives);
+        Assert.Equal(spikes.Center.X, p.PlayerPosition.X, 10);
     }
 
     [Fact]

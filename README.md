@@ -28,6 +28,7 @@ Ein besonderer Schwerpunkt des Projekts liegt auf der **Barrierefreiheit (Access
 - Leben, Münzen, Level und Zeit stehen als Text im HUD, nicht nur als Farbe
 - Physik- und Kollisionssystem, Lebenssystem (3, 5 oder 9 Leben einstellbar)
 - Spieltempo 100 %, 75 % oder 50 % (Barrierefreiheit, das Zeitlimit läuft mitverlangsamt)
+- Vollbild ein/aus (Einstellungen): das Spiel füllt den ganzen Bildschirm, skaliert mit gleichem Seitenverhältnis
 - Leicht-Modus (Einstellungen): Hilfsplattformen in Abgründen, breitere Tritte, weniger Stacheln, langsamere Wildschweine, zusätzliche Checkpoints und nachsichtigere Sprungsteuerung. Gilt ab dem nächsten Levelstart.
 - Münzen sammeln, Wildschweine (Draufspringen besiegt sie, seitlich kostet ein Leben), Stacheln
 - Soundeffekte (abschaltbar)
